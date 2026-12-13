@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>4科目対応 1問1答学習アプリ（栄養学・公衆衛生・食品学１・食品学２）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#16324F',
+              900: '#0F2537',
+            },
+            teal: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              600: '#0D9488',
+              700: '#0F766E',
+            },
+            warm: {
+              bg: '#F7F9FA',
+              card: '#FFFFFF',
+              border: '#E2E8F0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* スマホ片手操作・セーフエリア・スクロール最適化 */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #E8EEF2;
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+    }
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #F7F9FA;
+      box-shadow: 0 10px 35px rgba(15, 37, 55, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .safe-bottom {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .nav-safe {
+      padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .slide-up {
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-20 bg-navy-900 text-white px-3.5 py-2.5 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button
+            id="headerBackBtn"
+            type="button"
+            class="hidden items-center justify-center w-9 h-9 rounded-xl bg-navy-800 hover:bg-teal-700 active:scale-95 transition text-white shrink-0"
+            aria-label="戻る"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
+              <span id="headerSubjectBadge" class="text-[11px] font-bold tracking-wide text-teal-200 truncate">栄養学（第01回〜第09回）</span>
+            </div>
+            <h1 id="headerTitle" class="text-[15px] font-bold truncate">4科目 1問1答マスター</h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="quickSubjectSwitchBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-navy-800 hover:bg-slate-700 active:scale-95 text-[11px] font-bold text-teal-100 border border-white/15 transition"
+          >
+            科目切替
+          </button>
+          <button
+            id="quickPointsBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-[11px] font-bold text-white transition flex items-center gap-1 shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            要点
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main id="mainContent" class="flex-1 px-3.5 pt-3.5 safe-bottom overflow-y-auto"></main>
+
+    <!-- ボトムナビゲーション -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 bg-white/95 backdrop-blur border-t border-warm-border px-1.5 pt-1.5 nav-safe flex items-center justify-around shadow-[0_-4px_16px_rgba(15,37,55,0.06)]">
+      <button
+        type="button"
+        data-nav="home"
+        class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-xl text-xs font-bold transition text-navy-900 bg-teal-50"
+      >
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        ホーム
+      </button>
+
+      <button
+        type="button"
+        data-nav="quiz"
+        class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-xl text-xs font-medium transition text-slate-500 hover:text-navy-900"
+      >
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        演習
+      </button>
+
+      <button
+        type="button"
+        data-nav="review"
+        class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-xl text-xs font-medium transition text-slate-500 hover:text-navy-900 relative"
+      >
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>要復習</span>
+        <span id="weakBadge" class="hidden absolute top-1 right-3.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+
+      <button
+        type="button"
+        data-nav="points"
+        class="nav-btn flex-1 flex flex-col items-center py-1.5 rounded-xl text-xs font-medium transition text-slate-500 hover:text-navy-900"
+      >
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        要点
+      </button>
+    </nav>
+
+    <!-- 科目クイック切替シート -->
+    <div id="subjectModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-[2px] flex items-end justify-center">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl max-h-[85dvh] flex flex-col shadow-2xl slide-up">
+        <div class="px-5 pt-4 pb-3 border-b border-warm-border flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">SUBJECT SWITCHER</span>
+            <h2 class="text-base font-bold text-navy-900 mt-1">学習する科目を選択</h2>
+          </div>
+          <button
+            id="closeSubjectModalBtn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition"
+            aria-label="閉じる"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="subjectModalBody" class="p-4 overflow-y-auto space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- 要点シートモーダル -->
+    <div id="pointsModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-[2px] flex items-end justify-center">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl max-h-[82dvh] flex flex-col shadow-2xl slide-up">
+        <div class="px-5 pt-4 pb-3 border-b border-warm-border flex items-center justify-between">
+          <div>
+            <span id="modalPointsSubjectBadge" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">KEY POINTS</span>
+            <h2 id="modalPointsTitle" class="text-base font-bold text-navy-900 mt-1">要点まとめ</h2>
+          </div>
+          <button
+            id="closePointsModalBtn"
+            type="button"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition"
+            aria-label="閉じる"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="modalPointsBody" class="p-5 overflow-y-auto space-y-3 text-sm leading-relaxed text-slate-700"></div>
+      </div>
+    </div>
+
+    <!-- 履歴リセット選択モーダル（現在の科目 / 全科目） -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-5">
+      <div class="w-full max-w-[390px] bg-white rounded-2xl p-5 shadow-2xl slide-up">
+        <h3 class="text-base font-bold text-navy-900">学習履歴のリセット</h3>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+          リセットする範囲を選択してください。解答履歴・正答率・要復習（弱点）リストが初期化されます。
+        </p>
+        <div class="mt-4 space-y-2.5">
+          <button
+            id="resetCurrentSubjectBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition text-left flex items-center justify-between"
+          >
+            <span id="resetCurrentSubjectLabel">現在の科目の履歴をリセット</span>
+            <span>実行 →</span>
+          </button>
+          <button
+            id="resetAllSubjectsBtn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition text-left flex items-center justify-between"
+          >
+            <span>全4科目の履歴をまとめてリセット</span>
+            <span>実行 →</span>
+          </button>
+          <button
+            id="cancelResetBtn"
+            type="button"
+            class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
+          >
+            キャンセル
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-navy-900/95 text-white text-xs font-bold shadow-lg pointer-events-none whitespace-nowrap"></div>
+  </div>
+
+  <script src="./data/nutrition.js"></script>
+  <script src="./data/public_health.js"></script>
+  <script src="./data/food_science_1.js"></script>
+  <script src="./data/food_science_2.js"></script>
+  <script>
+    /**
+     * 全4科目・全39回分データ定義
+     * 1. 栄養学（第01回〜第09回）
+     * 2. 公衆衛生（第01回〜第10回）
+     * 3. 食品学１（第01回〜第10回）
+     * 4. 食品学２（第01回〜第10回）
+     */
+    // 科目別データファイル（./data/nutrition.js 等）から SUBJECTS_DATA を構成
+    const SUBJECTS_DATA = [
+      window.NUTRITION_DATA,
+      window.PUBLIC_HEALTH_DATA,
+      window.FOOD_SCIENCE_1_DATA,
+      window.FOOD_SCIENCE_2_DATA
+    ].filter((subj) => subj && Array.isArray(subj.lessons));
+
+    // 全問題フラット配列を生成
+    const ALL_QUESTIONS = [];
+    SUBJECTS_DATA.forEach((subj) => {
+      subj.lessons.forEach((lesson) => {
+        (lesson.confirmQuestions || []).forEach((q, idx) => {
+          ALL_QUESTIONS.push({
+            ...q,
+            id: `${subj.id}-${lesson.id}-confirm-${idx}`,
+            subjectId: subj.id,
+            subjectName: subj.name,
+            lessonId: lesson.id,
+            lessonLabel: lesson.label,
+            lessonTitle: lesson.title,
+            category: 'confirm',
+            categoryLabel: '確認テスト'
+          });
+        });
+        (lesson.reviewQuestions || []).forEach((q, idx) => {
+          ALL_QUESTIONS.push({
+            ...q,
+            id: `${subj.id}-${lesson.id}-review-${idx}`,
+            subjectId: subj.id,
+            subjectName: subj.name,
+            lessonId: lesson.id,
+            lessonLabel: lesson.label,
+            lessonTitle: lesson.title,
+            category: 'review',
+            categoryLabel: '復習問題'
+          });
+        });
+      });
+    });
+
+    const STORAGE_KEY = 'four_subjects_1mon1to_history_v1';
+
+    function getDefaultHistory() {
+      return {
+        records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
+        activeSubjectId: 'nutrition', // 'nutrition' | 'public_health' | 'food_science_1' | 'food_science_2'
+        selectedLessonId: 'all', // 'all' または '01'〜'10'
+        selectedMode: 'both' // 'confirm' | 'review' | 'both'
+      };
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultHistory();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultHistory(),
+          ...parsed,
+          records: parsed.records || {}
+        };
+      } catch (e) {
+        return getDefaultHistory();
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+      } catch (e) {
+        // ストレージ制限時も継続
+      }
+    }
+
+    const state = {
+      view: 'home', // 'home' | 'quiz' | 'review' | 'points' | 'result'
+      history: loadHistory(),
+      activeQueue: [],
+      currentIndex: 0,
+      userAnswer: null, // 単一選択/〇×: string, 複数選択: string[]
+      revealed: false,
+      lastJudge: null, // 'correct' | 'wrong' | null
+      sessionCorrect: 0,
+      sessionAnswered: 0,
+      sessionWrongIds: [],
+      isWeakSession: false,
+      isAllSubjectsMixSession: false,
+      pointsSubjectId: 'nutrition',
+      pointsLessonId: '01'
+    };
+
+    // DOM参照
+    const mainContent = document.getElementById('mainContent');
+    const headerTitle = document.getElementById('headerTitle');
+    const headerSubjectBadge = document.getElementById('headerSubjectBadge');
+    const headerBackBtn = document.getElementById('headerBackBtn');
+    const weakBadge = document.getElementById('weakBadge');
+    const subjectModal = document.getElementById('subjectModal');
+    const subjectModalBody = document.getElementById('subjectModalBody');
+    const pointsModal = document.getElementById('pointsModal');
+    const modalPointsSubjectBadge = document.getElementById('modalPointsSubjectBadge');
+    const modalPointsTitle = document.getElementById('modalPointsTitle');
+    const modalPointsBody = document.getElementById('modalPointsBody');
+    const resetModal = document.getElementById('resetModal');
+    const resetCurrentSubjectLabel = document.getElementById('resetCurrentSubjectLabel');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+      }, 1800);
+    }
+
+    function getSubjectById(subjectId) {
+      return SUBJECTS_DATA.find((s) => s.id === subjectId) || SUBJECTS_DATA[0];
+    }
+
+    function getCurrentSubject() {
+      return getSubjectById(state.history.activeSubjectId);
+    }
+
+    // 科目別または全体の弱点ID一覧
+    function getWeakQuestionIds(subjectId = null) {
+      return Object.entries(state.history.records)
+        .filter(([qId, rec]) => {
+          if (!rec || !rec.weak) return false;
+          if (!subjectId) return true;
+          const q = ALL_QUESTIONS.find((item) => item.id === qId);
+          return q && q.subjectId === subjectId;
+        })
+        .map(([qId]) => qId);
+    }
+
+    // 科目別または全体の統計
+    function getScopeStats(subjectId = null) {
+      const targetQuestions = subjectId
+        ? ALL_QUESTIONS.filter((q) => q.subjectId === subjectId)
+        : ALL_QUESTIONS;
+
+      let answeredCount = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      let weakCount = 0;
+
+      targetQuestions.forEach((q) => {
+        const rec = state.history.records[q.id];
+        if (rec && rec.attempts > 0) {
+          answeredCount += 1;
+          totalAttempts += rec.attempts;
+          totalCorrect += rec.correct || 0;
+        }
+        if (rec && rec.weak) {
+          weakCount += 1;
+        }
+      });
+
+      const totalQuestions = targetQuestions.length;
+      const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+      const progress = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+
+      return { totalQuestions, answeredCount, totalAttempts, totalCorrect, accuracy, progress, weakCount };
+    }
+
+    // 回別統計（指定科目内）
+    function getLessonStats(subjectId, lessonId) {
+      const qs = ALL_QUESTIONS.filter((q) => q.subjectId === subjectId && q.lessonId === lessonId);
+      let answered = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+      let weak = 0;
+
+      qs.forEach((q) => {
+        const rec = state.history.records[q.id];
+        if (rec && rec.attempts > 0) {
+          answered += 1;
+          totalAttempts += rec.attempts;
+          totalCorrect += rec.correct || 0;
+        }
+        if (rec && rec.weak) weak += 1;
+      });
+
+      const progress = qs.length > 0 ? Math.round((answered / qs.length) * 100) : 0;
+      const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+      return { total: qs.length, answered, progress, accuracy, weak };
+    }
+
+    // 選択中科目・回・種別の問題群を取得
+    function getFilteredQuestions(
+      subjectId = state.history.activeSubjectId,
+      lessonId = state.history.selectedLessonId,
+      mode = state.history.selectedMode
+    ) {
+      return ALL_QUESTIONS.filter((q) => {
+        const matchSubject = q.subjectId === subjectId;
+        const matchLesson = lessonId === 'all' || q.lessonId === lessonId;
+        const matchMode =
+          mode === 'both' ||
+          (mode === 'confirm' && q.category === 'confirm') ||
+          (mode === 'review' && q.category === 'review');
+        return matchSubject && matchLesson && matchMode;
+      });
+    }
+
+    function updateNavAndBadges() {
+      const currentSubj = getCurrentSubject();
+      const weakIds = getWeakQuestionIds(currentSubj.id);
+      if (weakIds.length > 0) {
+        weakBadge.textContent = weakIds.length > 99 ? '99+' : String(weakIds.length);
+        weakBadge.classList.remove('hidden');
+      } else {
+        weakBadge.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const target = btn.dataset.nav;
+        const active = state.view === target || (state.view === 'result' && target === 'quiz');
+        if (active) {
+          btn.classList.remove('text-slate-500', 'font-medium');
+          btn.classList.add('text-navy-900', 'font-bold', 'bg-teal-50');
+        } else {
+          btn.classList.remove('text-navy-900', 'font-bold', 'bg-teal-50');
+          btn.classList.add('text-slate-500', 'font-medium');
+        }
+      });
+
+      headerSubjectBadge.textContent = `${currentSubj.name}（${currentSubj.rangeLabel}）`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMultiline(str) {
+      return escapeHtml(str).replace(/\n/g, '<br>');
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 学習セッション開始
+    function startQuizSession({
+      subjectId = state.history.activeSubjectId,
+      lessonId = state.history.selectedLessonId,
+      mode = state.history.selectedMode,
+      shuffle = false,
+      onlyWeak = false,
+      specificIds = null,
+      allSubjectsMix = false
+    } = {}) {
+      if (!allSubjectsMix) {
+        state.history.activeSubjectId = subjectId;
+        state.history.selectedLessonId = lessonId;
+        state.history.selectedMode = mode;
+        saveHistory();
+      }
+
+      let queue = [];
+      if (Array.isArray(specificIds) && specificIds.length > 0) {
+        queue = ALL_QUESTIONS.filter((q) => specificIds.includes(q.id));
+      } else if (onlyWeak) {
+        const weakIds = allSubjectsMix ? getWeakQuestionIds(null) : getWeakQuestionIds(subjectId);
+        queue = ALL_QUESTIONS.filter((q) => weakIds.includes(q.id));
+      } else if (allSubjectsMix) {
+        queue = shuffleArray(ALL_QUESTIONS);
+      } else {
+        queue = getFilteredQuestions(subjectId, lessonId, mode);
+      }
+
+      if (shuffle && !allSubjectsMix) {
+        queue = shuffleArray(queue);
+      }
+
+      if (queue.length === 0) {
+        showToast(onlyWeak ? '要復習（弱点）問題はありません' : '該当する問題がありません');
+        return;
+      }
+
+      state.activeQueue = queue;
+      state.currentIndex = 0;
+      state.userAnswer = null;
+      state.revealed = false;
+      state.lastJudge = null;
+      state.sessionCorrect = 0;
+      state.sessionAnswered = 0;
+      state.sessionWrongIds = [];
+      state.isWeakSession = Boolean(onlyWeak);
+      state.isAllSubjectsMixSession = Boolean(allSubjectsMix);
+      state.view = 'quiz';
+      render();
+      mainContent.scrollTop = 0;
+    }
+
+    // 解答記録（科目別・問題別）
+    function recordAnswer(questionId, isCorrect) {
+      const prev = state.history.records[questionId] || {
+        attempts: 0,
+        correct: 0,
+        lastResult: null,
+        weak: false
+      };
+      const attempts = prev.attempts + 1;
+      const correct = prev.correct + (isCorrect ? 1 : 0);
+      const weak = isCorrect ? false : true;
+
+      state.history.records[questionId] = {
+        attempts,
+        correct,
+        lastResult: isCorrect ? 'correct' : 'wrong',
+        weak
+      };
+      saveHistory();
+
+      state.sessionAnswered += 1;
+      if (isCorrect) {
+        state.sessionCorrect += 1;
+      } else if (!state.sessionWrongIds.includes(questionId)) {
+        state.sessionWrongIds.push(questionId);
+      }
+      updateNavAndBadges();
+    }
+
+    function toggleWeakManual(questionId) {
+      const prev = state.history.records[questionId] || {
+        attempts: 0,
+        correct: 0,
+        lastResult: null,
+        weak: false
+      };
+      prev.weak = !prev.weak;
+      state.history.records[questionId] = prev;
+      saveHistory();
+      updateNavAndBadges();
+      showToast(prev.weak ? '要復習リストに追加しました' : '要復習リストから外しました');
+      render();
+    }
+
+    function getCorrectAnswerLabel(q) {
+      if (q.type === 'multi') {
+        return q.answerDisplay || (Array.isArray(q.answer) ? q.answer.join('・') : q.answer);
+      }
+      return q.answer;
+    }
+
+    // 科目選択・全体サマリー＆科目別進捗付きホーム画面
+    function renderHome() {
+      const currentSubj = getCurrentSubject();
+      const overallStats = getScopeStats(null);
+      const currentStats = getScopeStats(currentSubj.id);
+      const overallWeakIds = getWeakQuestionIds(null);
+      const currentWeakIds = getWeakQuestionIds(currentSubj.id);
+
+      const lessonOptionsHtml = currentSubj.lessons
+        .map((l) => {
+          const selected = state.history.selectedLessonId === l.id ? 'selected' : '';
+          return `<option value="${l.id}" ${selected}>${l.label}：${escapeHtml(l.title)}</option>`;
+        })
+        .join('');
+
+      const lessonCardsHtml = currentSubj.lessons
+        .map((l) => {
+          const ls = getLessonStats(currentSubj.id, l.id);
+          const accText = ls.accuracy !== null ? `${ls.accuracy}%` : '未回答';
+          return `
+            <div class="bg-white rounded-2xl border border-warm-border p-3.5 shadow-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-900 text-white">${l.label}</span>
+                    <span class="text-[11px] text-slate-500">要点${l.points.length}項目・確認${l.confirmQuestions.length}問・復習${l.reviewQuestions.length}問</span>
+                    ${
+                      ls.weak > 0
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">要復習 ${ls.weak}</span>`
+                        : ''
+                    }
+                  </div>
+                  <h3 class="text-sm font-bold text-navy-900 mt-1.5 leading-snug">${escapeHtml(l.title)}</h3>
+                </div>
+                <span class="text-xs font-bold text-teal-700 shrink-0">${accText}</span>
+              </div>
+
+              <div class="mt-2.5">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+                  <span>解答済み ${ls.answered}/${ls.total}問</span>
+                  <span>${ls.progress}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-teal-600 rounded-full transition-all" style="width: ${ls.progress}%"></div>
+                </div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  data-action="open-lesson-points"
+                  data-subject-id="${currentSubj.id}"
+                  data-lesson-id="${l.id}"
+                  class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition"
+                >
+                  要点を見る
+                </button>
+                <button
+                  type="button"
+                  data-action="start-lesson"
+                  data-subject-id="${currentSubj.id}"
+                  data-lesson-id="${l.id}"
+                  data-mode="confirm"
+                  class="py-2 px-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-[11px] font-bold text-white transition"
+                >
+                  確認テスト
+                </button>
+                <button
+                  type="button"
+                  data-action="start-lesson"
+                  data-subject-id="${currentSubj.id}"
+                  data-lesson-id="${l.id}"
+                  data-mode="review"
+                  class="py-2 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-[11px] font-bold text-white transition"
+                >
+                  復習問題
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // 4科目カード一覧（ワンタップ科目選択＆科目別進捗表示）
+      const subjectCardsHtml = SUBJECTS_DATA.map((subj) => {
+        const sStats = getScopeStats(subj.id);
+        const isCurrent = subj.id === currentSubj.id;
+        return `
+          <button
+            type="button"
+            data-action="select-subject"
+            data-subject-id="${subj.id}"
+            class="text-left rounded-2xl p-3 border transition active:scale-[0.99] ${
+              isCurrent
+                ? 'bg-teal-50/80 border-teal-600 ring-1 ring-teal-600 shadow-xs'
+                : 'bg-white border-warm-border hover:border-slate-300'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${subj.accentClass}">
+                ${subj.rangeLabel}
+              </span>
+              ${
+                isCurrent
+                  ? '<span class="text-[10px] font-bold text-teal-700 bg-teal-100 px-1.5 py-0.5 rounded-md">選択中</span>'
+                  : `<span class="text-[10px] font-bold text-slate-500">${sStats.totalQuestions}問</span>`
+              }
+            </div>
+            <div class="text-sm font-bold text-navy-900 mt-1.5">${escapeHtml(subj.name)}</div>
+            <div class="mt-2">
+              <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+                <span>進捗 ${sStats.answeredCount}/${sStats.totalQuestions}</span>
+                <span class="font-bold text-slate-700">${sStats.accuracy !== null ? `正答率 ${sStats.accuracy}%` : '未着手'}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${subj.accentClass} rounded-full transition-all" style="width: ${sStats.progress}%"></div>
+              </div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[10px]">
+              <span class="text-slate-500">${subj.lessons.length}回収録</span>
+              <span class="${sStats.weakCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">
+                要復習 ${sStats.weakCount}問
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      mainContent.innerHTML = `
+        <!-- 1. ワンタップ4科目選択グリッド -->
+        <section class="mb-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-navy-900 tracking-wide">科目を選択（全4科目・全${ALL_QUESTIONS.length}問）</h2>
+            <button
+              type="button"
+              data-action="open-reset-modal"
+              class="text-[11px] font-bold text-rose-600 hover:underline"
+            >
+              履歴リセット
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${subjectCardsHtml}
+          </div>
+        </section>
+
+        <!-- 2. 全体サマリー＆選択中科目の進捗サマリー -->
+        <section class="bg-navy-900 text-white rounded-3xl p-4 shadow-md mb-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold tracking-wider uppercase bg-teal-600/90 text-white px-2.5 py-0.5 rounded-full">
+                ${escapeHtml(currentSubj.name)}（${currentSubj.rangeLabel}）
+              </span>
+              <h2 class="text-base font-bold mt-1.5">${escapeHtml(currentSubj.name)} 学習ダッシュボード</h2>
+            </div>
+            <span class="text-xs font-bold text-teal-200">${currentStats.progress}%</span>
+          </div>
+
+          <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mt-2.5">
+            <div class="h-full bg-teal-400 rounded-full transition-all" style="width: ${currentStats.progress}%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
+            <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
+              <div class="text-[10px] text-slate-300">科目正答率</div>
+              <div class="text-base font-bold text-teal-300 mt-0.5">${currentStats.accuracy !== null ? `${currentStats.accuracy}%` : '—'}</div>
+            </div>
+            <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
+              <div class="text-[10px] text-slate-300">科目解答済</div>
+              <div class="text-base font-bold text-white mt-0.5">${currentStats.answeredCount}<span class="text-xs font-normal text-slate-300">/${currentStats.totalQuestions}</span></div>
+            </div>
+            <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
+              <div class="text-[10px] text-slate-300">科目要復習</div>
+              <div class="text-base font-bold text-rose-300 mt-0.5">${currentWeakIds.length}<span class="text-xs font-normal text-slate-300">問</span></div>
+            </div>
+          </div>
+
+          <!-- 全4科目ミックス／全体サマリーバー -->
+          <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-200 leading-tight">
+              <span class="font-bold text-white">全4科目合計：</span>
+              解答 ${overallStats.answeredCount}/${overallStats.totalQuestions}問
+              ${overallStats.accuracy !== null ? `・正答率 ${overallStats.accuracy}%` : ''}
+              ・弱点 ${overallWeakIds.length}問
+            </div>
+            <button
+              type="button"
+              data-action="start-all-mix"
+              class="shrink-0 px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-navy-900 text-[11px] font-bold transition active:scale-95"
+            >
+              4科目ミックス
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. 選択中科目の出題条件・モード設定カード -->
+        <section class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs mb-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-navy-900">${escapeHtml(currentSubj.name)} 出題条件を設定</h2>
+            <span class="text-[11px] text-slate-500">${currentSubj.lessons.length}回収録</span>
+          </div>
+
+          <label class="block text-xs font-bold text-slate-700 mb-1" for="lessonSelect">出題する回</label>
+          <select
+            id="lessonSelect"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-medium text-navy-900 mb-3 focus:outline-none focus:border-teal-600"
+          >
+            <option value="all" ${state.history.selectedLessonId === 'all' ? 'selected' : ''}>
+              全回（${currentSubj.rangeLabel}・${getFilteredQuestions(currentSubj.id, 'all', state.history.selectedMode).length}問）
+            </option>
+            ${lessonOptionsHtml}
+          </select>
+
+          <div class="text-xs font-bold text-slate-700 mb-1.5">問題種別</div>
+          <div class="grid grid-cols-3 gap-2 mb-3.5">
+            <button
+              type="button"
+              data-mode="both"
+              class="mode-btn py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                state.history.selectedMode === 'both'
+                  ? 'bg-navy-900 text-white border-navy-900'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }"
+            >
+              両方
+            </button>
+            <button
+              type="button"
+              data-mode="confirm"
+              class="mode-btn py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                state.history.selectedMode === 'confirm'
+                  ? 'bg-navy-900 text-white border-navy-900'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }"
+            >
+              確認テスト
+            </button>
+            <button
+              type="button"
+              data-mode="review"
+              class="mode-btn py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                state.history.selectedMode === 'review'
+                  ? 'bg-navy-900 text-white border-navy-900'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }"
+            >
+              復習問題
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+            <button
+              type="button"
+              data-action="start-ordered"
+              class="py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition"
+            >
+              順番通りに解く
+            </button>
+            <button
+              type="button"
+              data-action="start-random"
+              class="py-3 px-3 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition"
+            >
+              ランダム出題
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-action="start-weak"
+            class="w-full py-2.5 px-3 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
+          >
+            <span>${escapeHtml(currentSubj.name)}の要復習（弱点）のみ解く</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px]">${currentWeakIds.length}</span>
+          </button>
+        </section>
+
+        <!-- 4. 選択中科目の各回一覧 -->
+        <section>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-slate-600 tracking-wide">${escapeHtml(currentSubj.name)} 各回一覧（${currentSubj.rangeLabel}）</h2>
+          </div>
+          <div class="space-y-2.5">
+            ${lessonCardsHtml}
+          </div>
+        </section>
+      `;
+
+      document.getElementById('lessonSelect').addEventListener('change', (e) => {
+        state.history.selectedLessonId = e.target.value;
+        saveHistory();
+        renderHome();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.history.selectedMode = btn.dataset.mode;
+          saveHistory();
+          renderHome();
+        });
+      });
+    }
+
+    // 出題画面レンダリング（単一選択・複数選択・〇×・穴埋め/記述に最適化）
+    function renderQuiz() {
+      const queue = state.activeQueue;
+      if (!queue || queue.length === 0) {
+        renderHome();
+        return;
+      }
+
+      const q = queue[state.currentIndex];
+      const total = queue.length;
+      const pct = Math.round(((state.currentIndex + (state.revealed ? 1 : 0)) / total) * 100);
+      const rec = state.history.records[q.id] || { weak: false };
+      const correctDisplay = getCorrectAnswerLabel(q);
+
+      let answerUiHtml = '';
+
+      if (q.type === 'choice') {
+        const optsHtml = (q.options || [])
+          .map((opt) => {
+            let styleClass =
+              'bg-white border-slate-200 text-navy-900 hover:border-teal-600 hover:bg-teal-50/40';
+            if (state.revealed) {
+              if (opt.key === q.answer) {
+                styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 ring-1 ring-emerald-600';
+              } else if (opt.key === state.userAnswer && opt.key !== q.answer) {
+                styleClass = 'bg-rose-50 border-rose-500 text-rose-950';
+              } else {
+                styleClass = 'bg-slate-50 border-slate-200 text-slate-400';
+              }
+            }
+            return `
+              <button
+                type="button"
+                data-choice-key="${opt.key}"
+                ${state.revealed ? 'disabled' : ''}
+                class="choice-btn w-full text-left p-3.5 rounded-2xl border-2 transition active:scale-[0.99] flex items-start gap-3 ${styleClass}"
+              >
+                <span class="w-7 h-7 rounded-xl bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  ${escapeHtml(opt.key)}
+                </span>
+                <span class="text-sm font-medium leading-relaxed flex-1">${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        answerUiHtml = `<div class="space-y-2.5">${optsHtml}</div>`;
+      } else if (q.type === 'multi') {
+        const selectedArr = Array.isArray(state.userAnswer) ? state.userAnswer : [];
+        const correctArr = Array.isArray(q.answer) ? q.answer : [q.answer];
+
+        const optsHtml = (q.options || [])
+          .map((opt) => {
+            const isChecked = selectedArr.includes(opt.key);
+            const isRightOption = correctArr.includes(opt.key);
+            let styleClass = isChecked
+              ? 'bg-teal-50 border-teal-600 text-navy-900 ring-1 ring-teal-600'
+              : 'bg-white border-slate-200 text-navy-900 hover:border-slate-300';
+
+            if (state.revealed) {
+              if (isRightOption) {
+                styleClass = 'bg-emerald-50 border-emerald-600 text-emerald-950 ring-1 ring-emerald-600';
+              } else if (isChecked && !isRightOption) {
+                styleClass = 'bg-rose-50 border-rose-500 text-rose-950';
+              } else {
+                styleClass = 'bg-slate-50 border-slate-200 text-slate-400';
+              }
+            }
+
+            return `
+              <button
+                type="button"
+                data-multi-key="${opt.key}"
+                ${state.revealed ? 'disabled' : ''}
+                class="multi-btn w-full text-left p-3 rounded-2xl border-2 transition active:scale-[0.99] flex items-center gap-3 ${styleClass}"
+              >
+                <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-bold shrink-0 ${
+                  isChecked || (state.revealed && isRightOption)
+                    ? 'bg-teal-600 border-teal-600 text-white'
+                    : 'border-slate-300 bg-white text-transparent'
+                }">
+                  ✓
+                </span>
+                <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  ${escapeHtml(opt.key)}
+                </span>
+                <span class="text-sm font-medium leading-snug flex-1">${escapeHtml(opt.text)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        answerUiHtml = `
+          <div class="mb-2 text-[11px] font-bold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-xl inline-block">
+            複数選択問題：該当するものをすべてタップして「回答する」を押してください
+          </div>
+          <div class="space-y-2">${optsHtml}</div>
+          ${
+            !state.revealed
+              ? `
+            <button
+              type="button"
+              id="submitMultiBtn"
+              class="mt-3.5 w-full py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition"
+            >
+              回答する（${selectedArr.length}件選択中）
+            </button>
+          `
+              : ''
+          }
+        `;
+      } else if (q.type === 'ox') {
+        const oxList = [
+          { val: '〇', label: '〇', sub: '正しい' },
+          { val: '✕', label: '×', sub: '誤り' }
+        ];
+        const btnsHtml = oxList
+          .map((item) => {
+            let cls = 'bg-white border-slate-200 text-navy-900 hover:border-teal-600 hover:bg-teal-50/40';
+            if (state.revealed) {
+              if (q.answer === item.val) {
+                cls = 'bg-emerald-50 border-emerald-600 text-emerald-700 ring-2 ring-emerald-600';
+              } else if (state.userAnswer === item.val && q.answer !== item.val) {
+                cls = 'bg-rose-50 border-rose-500 text-rose-700';
+              } else {
+                cls = 'bg-slate-50 border-slate-200 text-slate-400';
+              }
+            }
+            return `
+              <button
+                type="button"
+                data-ox-val="${item.val}"
+                ${state.revealed ? 'disabled' : ''}
+                class="ox-btn flex-1 py-5 rounded-2xl border-2 transition active:scale-[0.98] flex flex-col items-center justify-center gap-1 ${cls}"
+              >
+                <span class="text-3xl font-bold leading-none">${item.label}</span>
+                <span class="text-xs font-bold opacity-80">${item.sub}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        answerUiHtml = `<div class="flex gap-3">${btnsHtml}</div>`;
+      } else {
+        // 穴埋め・記述問題：ワンタップで模範解答・解説を開き、自己採点（〇正解 / ✕要復習）ができるUI
+        answerUiHtml = `
+          ${
+            !state.revealed
+              ? `
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-3 text-xs text-slate-600 leading-relaxed">
+              頭の中で答えを思い浮かべるかメモしてから、下のボタンを押して模範解答・解説を確認し、自己採点してください。
+            </div>
+            <button
+              type="button"
+              id="revealFillBtn"
+              class="w-full py-3.5 px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition"
+            >
+              模範解答・解説を見る
+            </button>
+          `
+              : `
+            <div class="text-xs font-bold text-slate-500 mb-2">自己採点を選択してください：</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                data-self-judge="correct"
+                class="self-judge-btn py-3.5 px-3 rounded-2xl border-2 font-bold text-sm transition ${
+                  state.lastJudge === 'correct'
+                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                    : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                }"
+              >
+                〇 正解できた
+              </button>
+              <button
+                type="button"
+                data-self-judge="wrong"
+                class="self-judge-btn py-3.5 px-3 rounded-2xl border-2 font-bold text-sm transition ${
+                  state.lastJudge === 'wrong'
+                    ? 'bg-rose-600 border-rose-600 text-white'
+                    : 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100'
+                }"
+              >
+                ✕ 要復習にする
+              </button>
+            </div>
+          `
+          }
+        `;
+      }
+
+      const feedbackHtml = state.revealed
+        ? `
+          <div class="mt-4 rounded-2xl border p-4 slide-up ${
+            state.lastJudge === 'correct'
+              ? 'bg-emerald-50/90 border-emerald-200'
+              : 'bg-rose-50/90 border-rose-200'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold text-white ${
+                  state.lastJudge === 'correct' ? 'bg-emerald-600' : 'bg-rose-600'
+                }">
+                  ${state.lastJudge === 'correct' ? '正解！' : '要復習'}
+                </span>
+                <span class="text-xs font-bold text-slate-700">正解：${escapeHtml(correctDisplay)}</span>
+              </div>
+              <button
+                type="button"
+                data-action="toggle-weak"
+                data-qid="${q.id}"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${
+                  rec.weak
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }"
+              >
+                ${rec.weak ? '弱点登録中' : '弱点に追加'}
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${formatMultiline(q.explanation)}</p>
+            <button
+              type="button"
+              id="nextQuestionBtn"
+              class="mt-3.5 w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition"
+            >
+              ${state.currentIndex + 1 < total ? '次の問題へ →' : '結果サマリーを見る →'}
+            </button>
+          </div>
+        `
+        : '';
+
+      mainContent.innerHTML = `
+        <!-- 進捗バー -->
+        <div class="mb-3">
+          <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+            <span class="font-bold text-navy-900">
+              ${state.isAllSubjectsMixSession ? '4科目ミックス' : escapeHtml(q.subjectName)} ${q.lessonLabel}・${q.num}
+            </span>
+            <span>第 ${state.currentIndex + 1} / ${total} 問（${pct}%）</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <!-- 問題カード -->
+        <article class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-900 text-white">${escapeHtml(q.subjectName)}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700">${q.categoryLabel}</span>
+              <span class="text-[11px] text-slate-500 truncate max-w-[190px]">${q.lessonLabel} ${escapeHtml(q.lessonTitle)}</span>
+            </div>
+            <button
+              type="button"
+              data-action="open-lesson-points"
+              data-subject-id="${q.subjectId}"
+              data-lesson-id="${q.lessonId}"
+              class="text-[11px] font-bold text-teal-700 hover:underline shrink-0"
+            >
+              この回の要点
+            </button>
+          </div>
+
+          <h2 class="text-[15px] font-bold text-navy-900 leading-relaxed mb-4">
+            ${formatMultiline(q.prompt)}
+          </h2>
+
+          ${answerUiHtml}
+          ${feedbackHtml}
+        </article>
+      `;
+
+      // 単一選択イベント
+      document.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.revealed) return;
+          const chosen = btn.dataset.choiceKey;
+          state.userAnswer = chosen;
+          state.revealed = true;
+          const isCorrect = chosen === q.answer;
+          state.lastJudge = isCorrect ? 'correct' : 'wrong';
+          recordAnswer(q.id, isCorrect);
+          renderQuiz();
+        });
+      });
+
+      // 複数選択トグルイベント
+      document.querySelectorAll('.multi-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.revealed) return;
+          const key = btn.dataset.multiKey;
+          const cur = Array.isArray(state.userAnswer) ? state.userAnswer.slice() : [];
+          const idx = cur.indexOf(key);
+          if (idx >= 0) {
+            cur.splice(idx, 1);
+          } else {
+            cur.push(key);
+          }
+          state.userAnswer = cur;
+          renderQuiz();
+        });
+      });
+
+      const submitMultiBtn = document.getElementById('submitMultiBtn');
+      if (submitMultiBtn) {
+        submitMultiBtn.addEventListener('click', () => {
+          if (state.revealed) return;
+          const chosenArr = Array.isArray(state.userAnswer) ? state.userAnswer.slice().sort() : [];
+          if (chosenArr.length === 0) {
+            showToast('選択肢を1つ以上選んでください');
+            return;
+          }
+          const targetArr = (Array.isArray(q.answer) ? q.answer : [q.answer]).slice().sort();
+          const isCorrect =
+            chosenArr.length === targetArr.length &&
+            chosenArr.every((val, i) => val === targetArr[i]);
+          state.revealed = true;
+          state.lastJudge = isCorrect ? 'correct' : 'wrong';
+          recordAnswer(q.id, isCorrect);
+          renderQuiz();
+        });
+      }
+
+      // 〇×選択イベント
+      document.querySelectorAll('.ox-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.revealed) return;
+          const val = btn.dataset.oxVal;
+          state.userAnswer = val;
+          state.revealed = true;
+          const isCorrect = val === q.answer;
+          state.lastJudge = isCorrect ? 'correct' : 'wrong';
+          recordAnswer(q.id, isCorrect);
+          renderQuiz();
+        });
+      });
+
+      // 穴埋め・記述の模範解答表示
+      const revealFillBtn = document.getElementById('revealFillBtn');
+      if (revealFillBtn) {
+        revealFillBtn.addEventListener('click', () => {
+          state.revealed = true;
+          state.lastJudge = 'wrong'; // 自己採点前デフォルト
+          renderQuiz();
+        });
+      }
+
+      // 穴埋め・記述の自己採点
+      document.querySelectorAll('.self-judge-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const judge = btn.dataset.selfJudge;
+          const isCorrect = judge === 'correct';
+          if (state.lastJudge === null || state.lastJudge === 'wrong') {
+            if (state.lastJudge === null) {
+              recordAnswer(q.id, isCorrect);
+            } else {
+              // 初回クリック時は未記録なので記録
+              const recPrev = state.history.records[q.id];
+              if (!recPrev || recPrev.attempts === 0 || state.sessionAnswered === 0) {
+                recordAnswer(q.id, isCorrect);
+              } else {
+                // 自己採点ボタン押下時に確実に反映
+                const prevAttempts = Math.max(1, recPrev.attempts);
+                const baseCorrect = recPrev.lastResult === 'correct' ? recPrev.correct - 1 : recPrev.correct;
+                const nextCorrect = isCorrect ? baseCorrect + 1 : baseCorrect;
+                state.history.records[q.id] = {
+                  attempts: prevAttempts,
+                  correct: Math.max(0, nextCorrect),
+                  lastResult: isCorrect ? 'correct' : 'wrong',
+                  weak: !isCorrect
+                };
+                saveHistory();
+                if (state.lastJudge !== judge) {
+                  if (isCorrect) {
+                    state.sessionCorrect += 1;
+                    state.sessionWrongIds = state.sessionWrongIds.filter((id) => id !== q.id);
+                  } else {
+                    state.sessionCorrect = Math.max(0, state.sessionCorrect - 1);
+                    if (!state.sessionWrongIds.includes(q.id)) {
+                      state.sessionWrongIds.push(q.id);
+                    }
+                  }
+                }
+                updateNavAndBadges();
+              }
+            }
+          } else if (state.lastJudge !== judge) {
+            const recPrev = state.history.records[q.id] || { attempts: 1, correct: 0 };
+            const prevAttempts = Math.max(1, recPrev.attempts);
+            const nextCorrect = isCorrect
+              ? Math.min(prevAttempts, (recPrev.correct || 0) + 1)
+              : Math.max(0, (recPrev.correct || 0) - 1);
+            state.history.records[q.id] = {
+              attempts: prevAttempts,
+              correct: nextCorrect,
+              lastResult: isCorrect ? 'correct' : 'wrong',
+              weak: !isCorrect
+            };
+            saveHistory();
+            if (isCorrect) {
+              state.sessionCorrect += 1;
+              state.sessionWrongIds = state.sessionWrongIds.filter((id) => id !== q.id);
+            } else {
+              state.sessionCorrect = Math.max(0, state.sessionCorrect - 1);
+              if (!state.sessionWrongIds.includes(q.id)) {
+                state.sessionWrongIds.push(q.id);
+              }
+            }
+            updateNavAndBadges();
+          }
+
+          state.lastJudge = judge;
+          renderQuiz();
+        });
+      });
+
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (state.currentIndex + 1 < total) {
+            state.currentIndex += 1;
+            state.userAnswer = null;
+            state.revealed = false;
+            state.lastJudge = null;
+            renderQuiz();
+            mainContent.scrollTop = 0;
+          } else {
+            state.view = 'result';
+            render();
+            mainContent.scrollTop = 0;
+          }
+        });
+      }
+    }
+
+    // セッション結果サマリー画面
+    function renderResult() {
+      const total = state.activeQueue.length;
+      const correct = state.sessionCorrect;
+      const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+      const currentSubj = getCurrentSubject();
+      const subjectWeakIds = getWeakQuestionIds(currentSubj.id);
+
+      const wrongItemsHtml =
+        state.sessionWrongIds.length > 0
+          ? state.sessionWrongIds
+              .map((qId) => {
+                const item = ALL_QUESTIONS.find((x) => x.id === qId);
+                if (!item) return '';
+                return `
+                  <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3">
+                    <div class="text-[11px] font-bold text-rose-700">${escapeHtml(item.subjectName)} ${item.lessonLabel}・${item.num}（${item.categoryLabel}）</div>
+                    <div class="text-xs font-bold text-navy-900 mt-1">${escapeHtml(item.prompt)}</div>
+                    <div class="text-xs text-emerald-800 font-bold mt-1.5">正解：${escapeHtml(getCorrectAnswerLabel(item))}</div>
+                  </div>
+                `;
+              })
+              .join('')
+          : `<div class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 font-bold">今回のセッションで間違えた問題はありません！</div>`;
+
+      mainContent.innerHTML = `
+        <section class="bg-white rounded-3xl border border-warm-border p-5 shadow-xs text-center mb-3.5">
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700">SESSION RESULT</span>
+          <h2 class="text-lg font-bold text-navy-900 mt-2">演習お疲れさまでした！</h2>
+          <div class="mt-4 flex items-center justify-center gap-6">
+            <div>
+              <div class="text-xs text-slate-500">正答率</div>
+              <div class="text-3xl font-bold text-teal-600">${rate}%</div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-xs text-slate-500">正解数</div>
+              <div class="text-3xl font-bold text-navy-900">${correct}<span class="text-sm font-normal text-slate-500"> / ${total}</span></div>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-2.5">
+            ${
+              state.sessionWrongIds.length > 0
+                ? `
+              <button
+                type="button"
+                data-action="retry-session-wrong"
+                class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition"
+              >
+                今回間違えた ${state.sessionWrongIds.length} 問をすぐ解き直す
+              </button>
+            `
+                : ''
+            }
+            ${
+              subjectWeakIds.length > 0
+                ? `
+              <button
+                type="button"
+                data-action="start-weak"
+                class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition"
+              >
+                ${escapeHtml(currentSubj.name)}の要復習（弱点・全${subjectWeakIds.length}問）を解く
+              </button>
+            `
+                : ''
+            }
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                data-action="go-home"
+                class="py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+              >
+                別の科目・回へ
+              </button>
+              <button
+                type="button"
+                data-action="restart-same-session"
+                class="py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-navy-900 text-xs font-bold transition"
+              >
+                もう一度同じ条件で解く
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs">
+          <h3 class="text-sm font-bold text-navy-900 mb-2.5">今回の要復習リスト（${state.sessionWrongIds.length}問）</h3>
+          <div class="space-y-2.5">
+            ${wrongItemsHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    // 要復習（弱点）管理画面（科目別表示＋4科目全体表示切替）
+    function renderReview() {
+      const currentSubj = getCurrentSubject();
+      const subjectWeakIds = getWeakQuestionIds(currentSubj.id);
+      const allWeakIds = getWeakQuestionIds(null);
+      const weakQuestions = subjectWeakIds
+        .map((id) => ALL_QUESTIONS.find((q) => q.id === id))
+        .filter(Boolean);
+
+      const listHtml =
+        weakQuestions.length > 0
+          ? weakQuestions
+              .map((q) => {
+                const rec = state.history.records[q.id] || { attempts: 0, correct: 0 };
+                return `
+                  <div class="bg-white rounded-2xl border border-warm-border p-3.5 shadow-xs">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
+                        ${q.lessonLabel}・${q.num}（${q.categoryLabel}）
+                      </span>
+                      <span class="text-[11px] text-slate-500">解答${rec.attempts}回／正解${rec.correct}回</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-bold text-navy-900 leading-relaxed">${formatMultiline(q.prompt)}</p>
+                    <div class="mt-2 text-xs font-bold text-teal-700 bg-teal-50/80 rounded-xl px-3 py-2">
+                      正解：${escapeHtml(getCorrectAnswerLabel(q))}
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        data-action="solve-single-weak"
+                        data-qid="${q.id}"
+                        class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition"
+                      >
+                        この問題を解く
+                      </button>
+                      <button
+                        type="button"
+                        data-action="remove-weak"
+                        data-qid="${q.id}"
+                        class="px-3 py-1.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold transition"
+                      >
+                        弱点解除
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : `
+            <div class="bg-white rounded-3xl border border-warm-border p-6 text-center">
+              <p class="text-sm font-bold text-navy-900">${escapeHtml(currentSubj.name)}の要復習問題はありません</p>
+              <p class="text-xs text-slate-500 mt-1">問題を解いて間違えた問題や「弱点に追加」した問題がここに表示されます。</p>
+            </div>
+          `;
+
+      mainContent.innerHTML = `
+        <section class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs mb-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${escapeHtml(currentSubj.name)}</span>
+              <h2 class="text-base font-bold text-navy-900 mt-1">要復習（弱点）リスト</h2>
+            </div>
+            <span class="text-xl font-bold text-rose-600">${weakQuestions.length}<span class="text-xs font-normal text-slate-500">問</span></span>
+          </div>
+
+          ${
+            weakQuestions.length > 0
+              ? `
+            <button
+              type="button"
+              data-action="start-weak"
+              class="mt-3.5 w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition"
+            >
+              ${escapeHtml(currentSubj.name)}の弱点 ${weakQuestions.length} 問を集中演習
+            </button>
+          `
+              : ''
+          }
+
+          ${
+            allWeakIds.length > 0
+              ? `
+            <button
+              type="button"
+              data-action="start-all-weak"
+              class="mt-2 w-full py-2.5 rounded-2xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
+            >
+              全4科目の弱点まとめて演習（全${allWeakIds.length}問）
+            </button>
+          `
+              : ''
+          }
+        </section>
+
+        <div class="space-y-2.5">
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    // 要点一覧画面（選択中科目の各回要点を閲覧）
+    function renderPointsView() {
+      const currentSubj = getCurrentSubject();
+      const blocksHtml = currentSubj.lessons
+        .map((l) => {
+          const items = l.points
+            .map(
+              (pt, idx) => `
+              <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span class="w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                <span>${escapeHtml(pt)}</span>
+              </li>
+            `
+            )
+            .join('');
+
+          return `
+            <article class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-900 text-white">${l.label}</span>
+                  <h3 class="text-sm font-bold text-navy-900 mt-1">${escapeHtml(l.title)}</h3>
+                </div>
+                <button
+                  type="button"
+                  data-action="start-lesson"
+                  data-subject-id="${currentSubj.id}"
+                  data-lesson-id="${l.id}"
+                  data-mode="both"
+                  class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition shrink-0"
+                >
+                  この回を解く
+                </button>
+              </div>
+              <ul class="space-y-2.5">
+                ${items}
+              </ul>
+            </article>
+          `;
+        })
+        .join('');
+
+      mainContent.innerHTML = `
+        <div class="mb-3 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${escapeHtml(currentSubj.name)}（${currentSubj.rangeLabel}）</span>
+            <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${currentSubj.lessons.length}回）</h2>
+          </div>
+        </div>
+        <div class="space-y-3">
+          ${blocksHtml}
+        </div>
+      `;
+    }
+
+    // 要点モーダル表示
+    function openPointsModal(subjectId, lessonId) {
+      const subj = getSubjectById(subjectId || state.history.activeSubjectId);
+      const targetLesson =
+        subj.lessons.find((l) => l.id === lessonId) ||
+        (state.view === 'quiz' && state.activeQueue[state.currentIndex]
+          ? getSubjectById(state.activeQueue[state.currentIndex].subjectId).lessons.find(
+              (l) => l.id === state.activeQueue[state.currentIndex].lessonId
+            )
+          : null) ||
+        subj.lessons[0];
+
+      modalPointsSubjectBadge.textContent = `${subj.name}（${subj.rangeLabel}）`;
+      modalPointsTitle.textContent = `${targetLesson.label}：${targetLesson.title}`;
+      modalPointsBody.innerHTML = targetLesson.points
+        .map(
+          (pt, idx) => `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(pt)}</p>
+          </div>
+        `
+        )
+        .join('');
+
+      pointsModal.classList.remove('hidden');
+    }
+
+    function closePointsModal() {
+      pointsModal.classList.add('hidden');
+    }
+
+    // 科目クイック切替モーダル表示
+    function openSubjectModal() {
+      const currentId = state.history.activeSubjectId;
+      subjectModalBody.innerHTML = SUBJECTS_DATA.map((subj) => {
+        const st = getScopeStats(subj.id);
+        const active = subj.id === currentId;
+        return `
+          <button
+            type="button"
+            data-modal-subject-id="${subj.id}"
+            class="modal-subj-btn w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-3 ${
+              active
+                ? 'bg-teal-50 border-teal-600 ring-1 ring-teal-600'
+                : 'bg-white border-slate-200 hover:border-slate-300'
+            }"
+          >
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${subj.accentClass}">${subj.rangeLabel}</span>
+                <span class="text-sm font-bold text-navy-900">${escapeHtml(subj.name)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                全${st.totalQuestions}問 ・ 解答済 ${st.answeredCount}問 ・ ${st.accuracy !== null ? `正答率 ${st.accuracy}%` : '未着手'} ・ 弱点 ${st.weakCount}問
+              </div>
+            </div>
+            <span class="text-xs font-bold ${active ? 'text-teal-700' : 'text-slate-400'}">
+              ${active ? '選択中' : '切替 →'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      subjectModal.classList.remove('hidden');
+
+      document.querySelectorAll('.modal-subj-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.modalSubjectId;
+          switchSubject(sid);
+          closeSubjectModal();
+        });
+      });
+    }
+
+    function closeSubjectModal() {
+      subjectModal.classList.add('hidden');
+    }
+
+    function switchSubject(subjectId) {
+      const subj = getSubjectById(subjectId);
+      state.history.activeSubjectId = subj.id;
+      // 選択中の回が対象科目の回一覧に存在しない場合は 'all' に戻す
+      const existsInSubj = subj.lessons.some((l) => l.id === state.history.selectedLessonId);
+      if (state.history.selectedLessonId !== 'all' && !existsInSubj) {
+        state.history.selectedLessonId = 'all';
+      }
+      saveHistory();
+      updateNavAndBadges();
+      showToast(`${subj.name}に切り替えました`);
+      if (state.view === 'quiz' || state.view === 'result') {
+        state.view = 'home';
+      }
+      render();
+      mainContent.scrollTop = 0;
+    }
+
+    function render() {
+      updateNavAndBadges();
+      const currentSubj = getCurrentSubject();
+
+      if (state.view === 'home') {
+        headerTitle.textContent = `${currentSubj.name} 1問1答`;
+        headerBackBtn.classList.add('hidden');
+        headerBackBtn.classList.remove('flex');
+        renderHome();
+      } else if (state.view === 'quiz') {
+        headerTitle.textContent = state.isAllSubjectsMixSession ? '4科目ミックス演習' : `${currentSubj.name} 演習中`;
+        headerBackBtn.classList.remove('hidden');
+        headerBackBtn.classList.add('flex');
+        renderQuiz();
+      } else if (state.view === 'result') {
+        headerTitle.textContent = '結果サマリー';
+        headerBackBtn.classList.remove('hidden');
+        headerBackBtn.classList.add('flex');
+        renderResult();
+      } else if (state.view === 'review') {
+        headerTitle.textContent = `${currentSubj.name} 要復習`;
+        headerBackBtn.classList.remove('hidden');
+        headerBackBtn.classList.add('flex');
+        renderReview();
+      } else if (state.view === 'points') {
+        headerTitle.textContent = `${currentSubj.name} 要点集`;
+        headerBackBtn.classList.remove('hidden');
+        headerBackBtn.classList.add('flex');
+        renderPointsView();
+      }
+    }
+
+    // グローバルイベント委譲
+    mainContent.addEventListener('click', (e) => {
+      const actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      const action = actionEl.dataset.action;
+      const sid = actionEl.dataset.subjectId || state.history.activeSubjectId;
+
+      if (action === 'select-subject') {
+        switchSubject(actionEl.dataset.subjectId);
+      } else if (action === 'start-ordered') {
+        startQuizSession({
+          subjectId: sid,
+          lessonId: state.history.selectedLessonId,
+          mode: state.history.selectedMode,
+          shuffle: false,
+          onlyWeak: false
+        });
+      } else if (action === 'start-random') {
+        startQuizSession({
+          subjectId: sid,
+          lessonId: state.history.selectedLessonId,
+          mode: state.history.selectedMode,
+          shuffle: true,
+          onlyWeak: false
+        });
+      } else if (action === 'start-weak') {
+        startQuizSession({
+          subjectId: sid,
+          lessonId: 'all',
+          mode: 'both',
+          onlyWeak: true,
+          allSubjectsMix: false
+        });
+      } else if (action === 'start-all-weak') {
+        startQuizSession({
+          lessonId: 'all',
+          mode: 'both',
+          onlyWeak: true,
+          allSubjectsMix: true
+        });
+      } else if (action === 'start-all-mix') {
+        startQuizSession({
+          lessonId: 'all',
+          mode: 'both',
+          shuffle: true,
+          onlyWeak: false,
+          allSubjectsMix: true
+        });
+      } else if (action === 'start-lesson') {
+        startQuizSession({
+          subjectId: sid,
+          lessonId: actionEl.dataset.lessonId,
+          mode: actionEl.dataset.mode || 'both',
+          shuffle: false,
+          onlyWeak: false
+        });
+      } else if (action === 'open-lesson-points') {
+        openPointsModal(sid, actionEl.dataset.lessonId);
+      } else if (action === 'toggle-weak') {
+        toggleWeakManual(actionEl.dataset.qid);
+      } else if (action === 'remove-weak') {
+        const qId = actionEl.dataset.qid;
+        if (state.history.records[qId]) {
+          state.history.records[qId].weak = false;
+          saveHistory();
+          updateNavAndBadges();
+          showToast('要復習リストから解除しました');
+          renderReview();
+        }
+      } else if (action === 'solve-single-weak') {
+        startQuizSession({
+          specificIds: [actionEl.dataset.qid]
+        });
+      } else if (action === 'retry-session-wrong') {
+        startQuizSession({
+          specificIds: state.sessionWrongIds.slice()
+        });
+      } else if (action === 'restart-same-session') {
+        startQuizSession({
+          subjectId: state.history.activeSubjectId,
+          lessonId: state.history.selectedLessonId,
+          mode: state.history.selectedMode,
+          shuffle: false,
+          onlyWeak: state.isWeakSession,
+          allSubjectsMix: state.isAllSubjectsMixSession
+        });
+      } else if (action === 'go-home') {
+        state.view = 'home';
+        render();
+        mainContent.scrollTop = 0;
+      } else if (action === 'open-reset-modal') {
+        const curSubj = getCurrentSubject();
+        resetCurrentSubjectLabel.textContent = `「${curSubj.name}」の履歴をリセット`;
+        resetModal.classList.remove('hidden');
+      }
+    });
+
+    // ヘッダー・モーダル・ボトムナビイベント
+    headerBackBtn.addEventListener('click', () => {
+      state.view = 'home';
+      render();
+      mainContent.scrollTop = 0;
+    });
+
+    document.getElementById('quickSubjectSwitchBtn').addEventListener('click', openSubjectModal);
+    document.getElementById('closeSubjectModalBtn').addEventListener('click', closeSubjectModal);
+    subjectModal.addEventListener('click', (e) => {
+      if (e.target === subjectModal) closeSubjectModal();
+    });
+
+    document.getElementById('quickPointsBtn').addEventListener('click', () => {
+      openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
+    });
+    document.getElementById('closePointsModalBtn').addEventListener('click', closePointsModal);
+    pointsModal.addEventListener('click', (e) => {
+      if (e.target === pointsModal) closePointsModal();
+    });
+
+    document.getElementById('cancelResetBtn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+    });
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) resetModal.classList.add('hidden');
+    });
+
+    // 現在の科目の履歴のみリセット
+    document.getElementById('resetCurrentSubjectBtn').addEventListener('click', () => {
+      const curSubj = getCurrentSubject();
+      const targetIds = new Set(
+        ALL_QUESTIONS.filter((q) => q.subjectId === curSubj.id).map((q) => q.id)
+      );
+      Object.keys(state.history.records).forEach((qId) => {
+        if (targetIds.has(qId)) {
+          delete state.history.records[qId];
+        }
+      });
+      saveHistory();
+      resetModal.classList.add('hidden');
+      showToast(`${curSubj.name}の履歴をリセットしました`);
+      render();
+    });
+
+    // 全4科目の履歴をリセット
+    document.getElementById('resetAllSubjectsBtn').addEventListener('click', () => {
+      state.history.records = {};
+      saveHistory();
+      resetModal.classList.add('hidden');
+      showToast('全4科目の履歴をリセットしました');
+      render();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const navTarget = btn.dataset.nav;
+        if (navTarget === 'home') {
+          state.view = 'home';
+        } else if (navTarget === 'quiz') {
+          if (state.activeQueue.length > 0 && state.view !== 'quiz') {
+            state.view = 'quiz';
+          } else {
+            startQuizSession({
+              subjectId: state.history.activeSubjectId,
+              lessonId: state.history.selectedLessonId,
+              mode: state.history.selectedMode,
+              shuffle: false,
+              onlyWeak: false
+            });
+            return;
+          }
+        } else if (navTarget === 'review') {
+          state.view = 'review';
+        } else if (navTarget === 'points') {
+          state.view = 'points';
+        }
+        render();
+        mainContent.scrollTop = 0;
+      });
+    });
+
+    // 初期描画
+    render();
+  </script>
+</body>
+</html>
