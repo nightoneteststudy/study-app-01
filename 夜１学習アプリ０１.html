@@ -617,10 +617,20 @@
       if (saved && !restart) {
         const queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
         if (queue.every(Boolean) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
-          if (confirm(`前回の続き（${saved.currentIndex + 1}/${queue.length}問）から再開しますか？\nキャンセルすると最初から開始します。`)) {
-            Object.assign(state, saved, {activeQueue: queue, sessionStartOptions: options, isWeakSession: !!onlyWeak, isAllSubjectsMixSession: !!allSubjectsMix, view: 'quiz'});
-            render(); mainContent.scrollTop = 0; return;
+          Object.assign(state, saved, {activeQueue: queue, sessionStartOptions: options, isWeakSession: !!onlyWeak, isAllSubjectsMixSession: !!allSubjectsMix, view: 'quiz'});
+          if (state.lastJudge !== null) {
+            if (state.currentIndex + 1 >= queue.length) {
+              delete state.history.sessions[key];
+              saveHistory();
+              state.view = 'result';
+            } else {
+              state.currentIndex++;
+              state.userAnswer = null;
+              state.revealed = false;
+              state.lastJudge = null;
+            }
           }
+          render(); mainContent.scrollTop = 0; return;
         }
       }
       let queue = [];
@@ -678,22 +688,23 @@
         lastResult: isCorrect ? 'correct' : 'wrong',
         weak
       };
-      saveHistory();
-
       state.sessionAnswered += 1;
       if (isCorrect) {
         state.sessionCorrect += 1;
       } else if (!state.sessionWrongIds.includes(questionId)) {
         state.sessionWrongIds.push(questionId);
       }
+      persistSession();
       updateNavAndBadges();
     }
 
     function applySelfJudge(questionId, judge) {
       const isCorrect = judge === 'correct';
-      if (state.lastJudge === null) {
+      const previousJudge = state.lastJudge;
+      state.lastJudge = judge;
+      if (previousJudge === null) {
         recordAnswer(questionId, isCorrect);
-      } else if (state.lastJudge !== judge) {
+      } else if (previousJudge !== judge) {
         const rec = state.history.records[questionId];
         if (!rec) return;
         const delta = isCorrect ? 1 : -1;
@@ -703,7 +714,7 @@
         state.sessionCorrect += delta;
         if (isCorrect) state.sessionWrongIds = state.sessionWrongIds.filter(id => id !== questionId);
         else if (!state.sessionWrongIds.includes(questionId)) state.sessionWrongIds.push(questionId);
-        saveHistory();
+        persistSession();
         updateNavAndBadges();
       }
     }
@@ -1055,7 +1066,7 @@
 
       const q = queue[state.currentIndex];
       const total = queue.length;
-      const pct = Math.round(((state.currentIndex + (state.revealed ? 1 : 0)) / total) * 100);
+      const pct = Math.round(((state.currentIndex + (state.lastJudge !== null ? 1 : 0)) / total) * 100);
       const rec = state.history.records[q.id] || { weak: false };
       const correctDisplay = getCorrectAnswerLabel(q);
 
@@ -1962,8 +1973,10 @@
         if (navTarget === 'home') {
           state.view = 'home';
         } else if (navTarget === 'quiz') {
+          if (state.view === 'quiz') return;
           if (state.activeQueue.length > 0 && state.sessionStartOptions && state.history.sessions[sessionKey(state.sessionStartOptions)] && (state.isAllSubjectsMixSession || state.sessionStartOptions.subjectId === state.history.activeSubjectId) && state.view !== 'quiz') {
-            state.view = 'quiz';
+            startQuizSession(state.sessionStartOptions);
+            return;
           } else {
             startQuizSession({
               subjectId: state.history.activeSubjectId,
