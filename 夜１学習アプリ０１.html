@@ -343,7 +343,7 @@
     function saveSnapshot() {
       if (readSnapshot() && !confirm('保存済みの学習履歴を上書きしますか？')) return;
       try {
-        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({version: 1, savedAt: new Date().toISOString(), records: state.history.records}));
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({version: 1, savedAt: new Date().toISOString(), records: state.history.records, sessions: state.history.sessions}));
       } catch (e) { showToast('学習履歴を保存できませんでした'); return; }
       render();
       showToast('学習履歴を保存しました');
@@ -354,9 +354,12 @@
       if (!snapshot) { showToast('保存した履歴がありません'); return; }
       if (!confirm('現在の全科目の学習履歴を、保存した状態に戻しますか？')) return;
       const previous = state.history.records;
+      const previousSessions = state.history.sessions;
+      state.history.sessions = snapshot.sessions || {};
       state.history.records = snapshot.records;
       if (!saveHistory()) {
         state.history.records = previous;
+        state.history.sessions = previousSessions;
         showToast('学習履歴を復元できませんでした');
         return;
       }
@@ -370,6 +373,7 @@
 
     function getDefaultHistory() {
       return {
+        sessions: {},
         records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
         activeSubjectId: 'nutrition', // 'nutrition' | 'public_health' | 'food_science_1' | 'food_science_2'
         selectedLessonId: 'all', // 'all' または '01'〜'10'
@@ -385,7 +389,7 @@
         return {
           ...getDefaultHistory(),
           ...parsed,
-          records: parsed.records || {}
+          records: parsed.records || {}, sessions: parsed.sessions || {}
         };
       } catch (e) {
         return getDefaultHistory();
@@ -582,6 +586,15 @@
     }
 
     // 学習セッション開始
+    function sessionKey(o) {
+      return JSON.stringify([o.allSubjectsMix ? 'all' : o.subjectId, o.lessonId, o.mode, !!o.shuffle, !!o.onlyWeak, o.specificIds ? [...o.specificIds].sort() : null]);
+    }
+    function persistSession() {
+      if (!state.sessionStartOptions || state.view !== 'quiz') return;
+      const key = sessionKey(state.sessionStartOptions);
+      state.history.sessions[key] = { options: state.sessionStartOptions, ids: state.activeQueue.map(q => q.id), currentIndex: state.currentIndex, userAnswer: state.userAnswer, revealed: state.revealed, lastJudge: state.lastJudge, sessionCorrect: state.sessionCorrect, sessionAnswered: state.sessionAnswered, sessionWrongIds: state.sessionWrongIds.slice() };
+      if (!saveHistory()) showToast('途中経過を保存できませんでした');
+    }
     function startQuizSession({
       subjectId = state.history.activeSubjectId,
       lessonId = state.history.selectedLessonId,
@@ -589,7 +602,7 @@
       shuffle = false,
       onlyWeak = false,
       specificIds = null,
-      allSubjectsMix = false
+      allSubjectsMix = false, restart = false
     } = {}) {
       if (!allSubjectsMix) {
         state.history.activeSubjectId = subjectId;
@@ -598,6 +611,18 @@
         saveHistory();
       }
 
+      const options = {subjectId, lessonId, mode, shuffle, onlyWeak, specificIds, allSubjectsMix};
+      const key = sessionKey(options);
+      const saved = state.history.sessions[key];
+      if (saved && !restart) {
+        const queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
+        if (queue.every(Boolean) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
+          if (confirm(`前回の続き（${saved.currentIndex + 1}/${queue.length}問）から再開しますか？\nキャンセルすると最初から開始します。`)) {
+            Object.assign(state, saved, {activeQueue: queue, sessionStartOptions: options, isWeakSession: !!onlyWeak, isAllSubjectsMixSession: !!allSubjectsMix, view: 'quiz'});
+            render(); mainContent.scrollTop = 0; return;
+          }
+        }
+      }
       let queue = [];
       if (Array.isArray(specificIds)) {
         queue = ALL_QUESTIONS.filter((q) => specificIds.includes(q.id));
@@ -1021,6 +1046,7 @@
 
     // 出題画面レンダリング（単一選択・複数選択・〇×・穴埋め/記述に最適化）
     function renderQuiz() {
+      persistSession();
       const queue = state.activeQueue;
       if (!queue || queue.length === 0) {
         renderHome();
@@ -1386,6 +1412,8 @@
             renderQuiz();
             mainContent.scrollTop = 0;
           } else {
+            delete state.history.sessions[sessionKey(state.sessionStartOptions)];
+            saveHistory();
             state.view = 'result';
             render();
             mainContent.scrollTop = 0;
@@ -1852,7 +1880,7 @@
           specificIds: state.sessionWrongIds.slice()
         });
       } else if (action === 'restart-same-session') {
-        startQuizSession(state.sessionStartOptions || {});
+        startQuizSession({...state.sessionStartOptions, restart: true});
       } else if (action === 'go-home') {
         state.view = 'home';
         render();
@@ -1907,6 +1935,10 @@
           delete state.history.records[qId];
         }
       });
+      for (const [key, session] of Object.entries(state.history.sessions)) {
+        if (session.ids.some(id => targetIds.has(id))) delete state.history.sessions[key];
+      }
+      state.activeQueue = []; state.sessionStartOptions = null;
       saveHistory();
       resetModal.classList.add('hidden');
       showToast(`${curSubj.name}の履歴をリセットしました`);
@@ -1916,6 +1948,8 @@
     // 全4科目の履歴をリセット
     document.getElementById('resetAllSubjectsBtn').addEventListener('click', () => {
       state.history.records = {};
+      state.history.sessions = {};
+      state.activeQueue = []; state.sessionStartOptions = null;
       saveHistory();
       resetModal.classList.add('hidden');
       showToast('全4科目の履歴をリセットしました');
@@ -1928,7 +1962,7 @@
         if (navTarget === 'home') {
           state.view = 'home';
         } else if (navTarget === 'quiz') {
-          if (state.activeQueue.length > 0 && state.view !== 'quiz') {
+          if (state.activeQueue.length > 0 && state.sessionStartOptions && state.history.sessions[sessionKey(state.sessionStartOptions)] && (state.isAllSubjectsMixSession || state.sessionStartOptions.subjectId === state.history.activeSubjectId) && state.view !== 'quiz') {
             state.view = 'quiz';
           } else {
             startQuizSession({
