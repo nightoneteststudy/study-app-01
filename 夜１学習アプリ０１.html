@@ -327,6 +327,47 @@
 
     const STORAGE_KEY = 'four_subjects_1mon1to_history_v1';
 
+    const SNAPSHOT_KEY = STORAGE_KEY + '_snapshot_v1';
+
+    function readSnapshot() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (data.version !== 1 || !Number.isFinite(Date.parse(data.savedAt)) ||
+            !data.records || typeof data.records !== 'object' || Array.isArray(data.records)) return null;
+        return data;
+      } catch (e) { return null; }
+    }
+
+    function saveSnapshot() {
+      if (readSnapshot() && !confirm('保存済みの学習履歴を上書きしますか？')) return;
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({version: 1, savedAt: new Date().toISOString(), records: state.history.records}));
+      } catch (e) { showToast('学習履歴を保存できませんでした'); return; }
+      render();
+      showToast('学習履歴を保存しました');
+    }
+
+    function restoreSnapshot() {
+      const snapshot = readSnapshot();
+      if (!snapshot) { showToast('保存した履歴がありません'); return; }
+      if (!confirm('現在の全科目の学習履歴を、保存した状態に戻しますか？')) return;
+      const previous = state.history.records;
+      state.history.records = snapshot.records;
+      if (!saveHistory()) {
+        state.history.records = previous;
+        showToast('学習履歴を復元できませんでした');
+        return;
+      }
+      // 復元前の演習セッションを再開させない
+      Object.assign(state, {view: 'home', activeQueue: [], currentIndex: 0, userAnswer: null,
+        revealed: false, lastJudge: null, sessionCorrect: 0, sessionAnswered: 0,
+        sessionWrongIds: [], isWeakSession: false, isAllSubjectsMixSession: false, sessionStartOptions: null});
+      render();
+      showToast('学習履歴を復元しました');
+    }
+
     function getDefaultHistory() {
       return {
         records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
@@ -360,48 +401,6 @@
       }
     }
 
-    function validateBackup(data) {
-      if (!data || data.format !== 'study-app-history' || data.version !== 1) throw new Error('対応していないバックアップ形式です');
-      const h = data.history;
-      if (!h || !h.records || typeof h.records !== 'object' || Array.isArray(h.records)) throw new Error('履歴データが不正です');
-      const records = Object.create(null);
-      for (const [id, r] of Object.entries(h.records)) {
-        if (!/^[a-z0-9_-]+$/.test(id) || !r || !Number.isSafeInteger(r.attempts) || !Number.isSafeInteger(r.correct) || r.attempts < 0 || r.correct < 0 || r.correct > r.attempts || typeof r.weak !== 'boolean' || ![null,'correct','wrong'].includes(r.lastResult)) throw new Error('履歴の記録が不正です');
-        records[id] = {attempts:r.attempts, correct:r.correct, weak:r.weak, lastResult:r.lastResult};
-      }
-      const subject = SUBJECTS_DATA.find(s => s.id === h.activeSubjectId) || SUBJECTS_DATA[0];
-      return {records, activeSubjectId:subject.id, selectedLessonId:subject.lessons.some(l => l.id === h.selectedLessonId) ? h.selectedLessonId : 'all', selectedMode:['both','confirm','review'].includes(h.selectedMode) ? h.selectedMode : 'both'};
-    }
-    function exportHistory() {
-      const content = JSON.stringify({format:'study-app-history',version:1,history:state.history},null,2);
-      const dialog = document.createElement('dialog');
-      dialog.style.cssText='width:90%;max-width:560px;padding:20px;border:1px solid #94a3b8;border-radius:12px;color:#0f172a;background:white';
-      dialog.innerHTML='<h2>履歴バックアップ</h2><p>下のデータをコピーしてメモなどに保存できます。</p><textarea aria-label="バックアップデータ" readonly style="width:100%;height:180px;border:1px solid #94a3b8"></textarea><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button type="button">コピー</button><button type="button">ファイル保存</button><button type="button">閉じる</button></div>';
-      const area=dialog.querySelector('textarea'); area.value=content;
-      const [copy,download,close]=dialog.querySelectorAll('button');
-      copy.onclick=async()=>{area.focus();area.select();try{await navigator.clipboard.writeText(content);copy.textContent='コピー済み';}catch(e){try{if(document.execCommand('copy')){copy.textContent='コピー済み';return;}}catch(_){} alert('選択したデータを手動でコピーしてください。');}};
-      download.onclick=()=>{try{const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study_history_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('ファイル保存ができません。コピーをご利用ください。');}};
-      close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();
-    }
-    function openHistoryRestore() {
-      const dialog=document.createElement('dialog');dialog.style.cssText='width:90%;max-width:560px;padding:20px;border:1px solid #94a3b8;border-radius:12px;color:#0f172a;background:white';
-      dialog.innerHTML='<h2>履歴復元</h2><p>バックアップデータを貼り付けるか、JSONファイルを選択してください。</p><textarea aria-label="復元データ" style="width:100%;height:180px;border:1px solid #94a3b8"></textarea><input type="file" accept=".json,application/json"><div style="display:flex;gap:12px;margin-top:12px"><button type="button">復元</button><button type="button">閉じる</button></div>';
-      const area=dialog.querySelector('textarea');const input=dialog.querySelector('input');const [restore,close]=dialog.querySelectorAll('button');
-      input.onchange=async()=>{try{const f=input.files[0];if(!f)return;if(f.size>5000000)throw new Error('ファイルが大きすぎます');area.value=await f.text();}catch(e){alert(e.message);}};
-      restore.onclick=()=>{if(importHistoryText(area.value))dialog.close();};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();
-    }
-    function importHistoryText(content) {
-      try {
-        if (content.length > 5000000) throw new Error('データが大きすぎます');
-        const next = validateBackup(JSON.parse(content));
-        if (!confirm('現在の全科目の履歴をバックアップの内容で置き換えますか？')) return;
-        const previous = state.history;
-        state.history = next;
-        if (!saveHistory()) { state.history = previous; throw new Error('履歴を保存できませんでした'); }
-        state.view='home'; state.activeQueue=[]; state.currentIndex=0; render(); showToast('学習履歴を復元しました'); return true;
-      } catch(e) { alert('復元できませんでした：'+e.message); }
-    }
-
     const state = {
       view: 'home', // 'home' | 'quiz' | 'review' | 'points' | 'result'
       history: loadHistory(),
@@ -415,6 +414,7 @@
       sessionWrongIds: [],
       isWeakSession: false,
       isAllSubjectsMixSession: false,
+      sessionStartOptions: null,
       pointsSubjectId: 'nutrition',
       pointsLessonId: '01'
     };
@@ -599,7 +599,7 @@
       }
 
       let queue = [];
-      if (Array.isArray(specificIds) && specificIds.length > 0) {
+      if (Array.isArray(specificIds)) {
         queue = ALL_QUESTIONS.filter((q) => specificIds.includes(q.id));
       } else if (onlyWeak) {
         const weakIds = allSubjectsMix ? getWeakQuestionIds(null) : getWeakQuestionIds(subjectId);
@@ -619,6 +619,7 @@
         return;
       }
 
+      state.sessionStartOptions = { subjectId, lessonId, mode, shuffle, onlyWeak, specificIds: Array.isArray(specificIds) ? specificIds.slice() : null, allSubjectsMix };
       state.activeQueue = queue;
       state.currentIndex = 0;
       state.userAnswer = null;
@@ -832,6 +833,7 @@
         `;
       }).join('');
 
+      const snapshot = readSnapshot();
       mainContent.innerHTML = `
         <!-- 1. ワンタップ4科目選択グリッド -->
         <section class="mb-3.5">
@@ -850,10 +852,16 @@
           </div>
         </section>
 
-        <div class="flex gap-2 mb-3">
-          <button type="button" data-action="export-history" class="flex-1 rounded-xl border border-slate-300 py-2 text-xs font-bold">履歴バックアップ</button>
-          <button type="button" data-action="import-history" class="flex-1 rounded-xl border border-slate-300 py-2 text-xs font-bold">履歴復元</button>
-        </div>
+        <section class="bg-white border border-slate-200 rounded-2xl p-3 mb-3.5">
+          <h2 class="text-sm font-bold text-navy-900 mb-2">学習履歴の保存・復元（全4科目）</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-action="save-snapshot" class="bg-navy-900 text-white rounded-xl py-3 px-2 text-xs font-bold">学習履歴を保存する</button>
+            <button type="button" data-action="restore-snapshot" ${snapshot ? '' : 'disabled'} class="border border-slate-300 rounded-xl py-3 px-2 text-xs font-bold text-navy-900 disabled:opacity-40">学習履歴を復元する</button>
+          </div>
+          <p class="text-xs text-slate-600 mt-2">最終保存日時：${snapshot ? escapeHtml(new Date(snapshot.savedAt).toLocaleString('ja-JP')) : '未保存'}</p>
+          <p class="text-[11px] text-slate-500 mt-1">保存した履歴は、このブラウザ内でのみ復元できます。</p>
+        </section>
+
         <!-- 2. 全体サマリー＆選択中科目の進捗サマリー -->
         <section class="bg-navy-900 text-white rounded-3xl p-4 shadow-md mb-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -1044,13 +1052,10 @@
             return `
               <button
                 type="button"
-                data-choice-key="${opt.key}"
+                data-choice-key="${escapeHtml(opt.key)}"
                 ${state.revealed ? 'disabled' : ''}
                 class="choice-btn w-full text-left p-3.5 rounded-2xl border-2 transition active:scale-[0.99] flex items-start gap-3 ${styleClass}"
               >
-                <span class="w-7 h-7 rounded-xl bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  ${escapeHtml(opt.key)}
-                </span>
                 <span class="text-sm font-medium leading-relaxed flex-1">${escapeHtml(opt.text)}</span>
               </button>
             `;
@@ -1083,7 +1088,7 @@
             return `
               <button
                 type="button"
-                data-multi-key="${opt.key}"
+                data-multi-key="${escapeHtml(opt.key)}"
                 ${state.revealed ? 'disabled' : ''}
                 class="multi-btn w-full text-left p-3 rounded-2xl border-2 transition active:scale-[0.99] flex items-center gap-3 ${styleClass}"
               >
@@ -1093,9 +1098,6 @@
                     : 'border-slate-300 bg-white text-transparent'
                 }">
                   ✓
-                </span>
-                <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  ${escapeHtml(opt.key)}
                 </span>
                 <span class="text-sm font-medium leading-snug flex-1">${escapeHtml(opt.text)}</span>
               </button>
@@ -1850,22 +1852,15 @@
           specificIds: state.sessionWrongIds.slice()
         });
       } else if (action === 'restart-same-session') {
-        startQuizSession({
-          subjectId: state.history.activeSubjectId,
-          lessonId: state.history.selectedLessonId,
-          mode: state.history.selectedMode,
-          shuffle: false,
-          onlyWeak: state.isWeakSession,
-          allSubjectsMix: state.isAllSubjectsMixSession
-        });
+        startQuizSession(state.sessionStartOptions || {});
       } else if (action === 'go-home') {
         state.view = 'home';
         render();
         mainContent.scrollTop = 0;
-      } else if (action === 'export-history') {
-        exportHistory();
-      } else if (action === 'import-history') {
-        openHistoryRestore();
+      } else if (action === 'save-snapshot') {
+        saveSnapshot();
+      } else if (action === 'restore-snapshot') {
+        restoreSnapshot();
       } else if (action === 'open-reset-modal') {
         const curSubj = getCurrentSubject();
         resetCurrentSubjectLabel.textContent = `「${curSubj.name}」の履歴をリセット`;
