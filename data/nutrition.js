@@ -1,11 +1,838 @@
-// 栄養学（第05回〜第09回）全データ
+// 栄養学（第01回〜第09回）全データ
 window.NUTRITION_DATA = {
   "id": "nutrition",
   "name": "栄養学",
   "shortName": "栄養学",
-  "rangeLabel": "第05回〜第09回",
+  "rangeLabel": "第01回〜第09回",
   "accentClass": "bg-rose-600",
   "lessons": [
+    {
+      "id": "01",
+      "label": "第01回",
+      "title": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+      "points": [
+        "食物に含まれる成分のうち、身体に取り入れられて生理的機能に役立つものを栄養素という。五大栄養素は炭水化物・たんぱく質・脂質・ビタミン・ミネラル。",
+        "ビタミンは体の機能を調節し、無機質（ミネラル）は骨や歯などにも存在する。栄養素は体内に貯蔵されるものもあり、人体は主に酸素・炭素・水素・窒素などの元素で構成される。",
+        "人体の構成成分は合成と分解を繰り返し常に入れ替わっている。食事と人体で重量（kg）当たりの栄養素の割合は同じではない。糖質は主にエネルギー源として使われる。"
+      ],
+      "confirmQuestions": [
+        {
+          "id": "nutrition-01-confirm-0",
+          "num": "第1問",
+          "type": "fill",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】食物に含まれる成分のうち、身体に取り入れられて、生理的機能に役立つものを何というか。（漢字で記入してください）",
+          "answer": "栄養素",
+          "explanation": "食物に含まれる成分のうち、生理的機能に役立つものが栄養素です。"
+        },
+        {
+          "id": "nutrition-01-confirm-1",
+          "num": "第2問",
+          "type": "fill",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】五大栄養素を全て書いてください。（順不同）",
+          "answer": "炭水化物、たんぱく質、脂質、ビタミン、ミネラル",
+          "explanation": "五大栄養素は炭水化物（糖質・食物繊維）、たんぱく質、脂質、ビタミン、ミネラル（無機質）です。"
+        },
+        {
+          "id": "nutrition-01-confirm-2",
+          "num": "第3問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】栄養素は、体内に貯蔵することはできない。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "栄養素には体内に貯蔵されるものがあります。"
+        },
+        {
+          "id": "nutrition-01-confirm-3",
+          "num": "第4問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】ビタミンは、体の機能を調節する。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "ビタミンは微量で体の機能を調節する働きを持ちます。"
+        },
+        {
+          "id": "nutrition-01-confirm-4",
+          "num": "第5問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】無機質（ミネラル）は、骨や歯に存在しない。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "カルシウムやリンなどの無機質（ミネラル）は骨や歯の重要な構成成分です。"
+        },
+        {
+          "id": "nutrition-01-confirm-5",
+          "num": "第6問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-1】人体は、主に酸素（O）、炭素（C）、水素（H）、イオウ（S）の4元素で構成されている。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "人体を構成する主要4元素は、酸素（O）、炭素（C）、水素（H）、窒素（N）です。"
+        },
+        {
+          "id": "nutrition-01-confirm-6",
+          "num": "第7問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-2】人体の構成成分は、合成と分解を繰り返し常に入れ替わっている。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "体内の成分は代謝（合成と分解）によって絶えず入れ替わっています。"
+        },
+        {
+          "id": "nutrition-01-confirm-7",
+          "num": "第8問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-2】食事の構成成分と人体の構成成分の重量（kg）当たりに含まれる栄養素の割合は、変わらない。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "食事と人体では含まれる栄養素や水分の割合は異なります。"
+        },
+        {
+          "id": "nutrition-01-confirm-8",
+          "num": "第9問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-2】体重（kg）当たりに含まれる糖質の割合は、無機質（ミネラル）より多い。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "人体に含まれる無機質（ミネラル）の割合は糖質よりも多くなります。"
+        },
+        {
+          "id": "nutrition-01-confirm-9",
+          "num": "第10問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-2】糖質は、主に組織をつくる役割がある。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "糖質は主にエネルギー源としての役割を持ち、体組織の構成には主にたんぱく質や脂質・ミネラルなどが関わります。"
+        },
+        {
+          "id": "nutrition-01-confirm-10",
+          "num": "第11問",
+          "type": "fill",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "【第1回目-2】代表的な単糖類を3つ答えてください。",
+          "answer": "グルコース（ぶどう糖）、フルクトース（果糖）、ガラクトース",
+          "explanation": "代表的な単糖類はグルコース（ぶどう糖）、フルクトース（果糖）、ガラクトースです。"
+        }
+      ],
+      "reviewQuestions": [
+        {
+          "id": "nutrition-01-review-0",
+          "num": "復習1",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "食物に含まれる成分のうち、生理的機能に役立つものを（　　　）という。",
+          "answer": "栄養素",
+          "explanation": "炭水化物・たんぱく質・脂質・ビタミン・ミネラルが五大栄養素です。"
+        },
+        {
+          "id": "nutrition-01-review-1",
+          "num": "復習2",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "01",
+          "lessonLabel": "第01回",
+          "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
+          "prompt": "代表的な単糖類にはグルコース（ぶどう糖）、（　　　）（果糖）、ガラクトースがある。",
+          "answer": "フルクトース",
+          "explanation": "単糖類はそれ以上加水分解されない糖類です。"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "label": "第02回",
+      "title": "糖質と食物繊維（第2回目-1・第2回目-2）",
+      "points": [
+        "アミロペクチンはぶどう糖が枝分かれ構造（分枝構造）をとる多糖（直鎖構造はアミロース）。でんぷんは多糖類であり、単糖ではない。",
+        "食物繊維はヒトの消化酵素で分解されにくく、エネルギー源としてはほとんど利用されないが、整腸作用や食後血糖値上昇の抑制などの機能性を持つ。",
+        "肝臓や筋肉に糖質エネルギーを貯蔵する際の多糖はグリコーゲン。食物繊維には水溶性と不溶性があり、1000kcal当たり10g以上（1日15〜20g程度）の摂取が目安とされる。"
+      ],
+      "confirmQuestions": [
+        {
+          "id": "nutrition-02-confirm-0",
+          "num": "第1問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "【第2回目-1】アミロペクチンは、ぶどう糖がまっすぐ鎖状に結合している。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "アミロペクチンは枝分かれ構造（分枝構造）を持つ多糖です。ぶどう糖が直鎖状に結合しているのはアミロースです。"
+        },
+        {
+          "id": "nutrition-02-confirm-1",
+          "num": "第2問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "【第2回目-1】でんぷんは単糖である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "でんぷんは多数のグルコース（ぶどう糖）が結合した多糖類です。"
+        },
+        {
+          "id": "nutrition-02-confirm-2",
+          "num": "第3問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "【第2回目-1】食物繊維は多くのエネルギーを生み出す。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "食物繊維はヒトの消化酵素で分解されにくく、エネルギー源としてはほとんど利用されません。"
+        },
+        {
+          "id": "nutrition-02-confirm-3",
+          "num": "第4問",
+          "type": "fill",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "【第2回目-1】糖質のエネルギーを体内の肝臓や筋肉に貯蔵しておく際の多糖を何というか。（カタカナで記入してください）",
+          "answer": "グリコーゲン",
+          "explanation": "動物体内でグルコースが重合して貯蔵される多糖がグリコーゲンです。"
+        },
+        {
+          "id": "nutrition-02-confirm-4",
+          "num": "第5問",
+          "type": "fill",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "【第2回目-2】「食物繊維」について学んだ重要ポイントを整理しましょう。",
+          "answer": "人の酵素で分解されずエネルギーを作らない・機能性成分（水溶性／不溶性があり、整腸作用や食後血糖値上昇の抑制に働く）",
+          "explanation": "水溶性食物繊維は粘性、不溶性食物繊維は保水性・便のかさ増しによる排便促進などの特徴があります。"
+        }
+      ],
+      "reviewQuestions": [
+        {
+          "id": "nutrition-02-review-0",
+          "num": "復習1",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "糖質のエネルギーを体内の肝臓や筋肉に貯蔵しておく際の多糖は（　　　）である。",
+          "answer": "グリコーゲン",
+          "explanation": "肝臓や筋肉に蓄えられる貯蔵多糖です。"
+        },
+        {
+          "id": "nutrition-02-review-1",
+          "num": "復習2",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "02",
+          "lessonLabel": "第02回",
+          "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
+          "prompt": "食物繊維には（　　　）性と不溶性があり、整腸作用や食後の血糖値上昇を緩やかにする働きがある。",
+          "answer": "水溶",
+          "explanation": "水溶性食物繊維と不溶性食物繊維をバランスよく摂ることが大切です。"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "label": "第03回",
+      "title": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+      "points": [
+        "中性脂肪（トリアシルグリセロール）は単純脂質であり、グリセロール（グリセリン）と脂肪酸が結合したもの（コレステロールが結合しているわけではない）。",
+        "不飽和脂肪酸は炭化水素鎖に二重結合を持ち、常温で液体の油脂に多く含まれる傾向がある。短鎖脂肪酸はバターなどに含まれ、不飽和脂肪酸は酸化されやすい。",
+        "飽和脂肪酸のとりすぎは血中コレステロール濃度上昇に関与する。EPAはn-3（ω3）系脂肪酸、レシチンは複合脂質（リン脂質）、LDLは悪玉コレステロールと呼ばれるリポたんぱく質。"
+      ],
+      "confirmQuestions": [
+        {
+          "id": "nutrition-03-confirm-0",
+          "num": "第1問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-1】中性脂肪に関する記述について、誤っているものを一つ選びなさい。",
+          "options": [
+            "単純脂質である。",
+            "グリセロール（グリセリン）とコレステロールが結合している。",
+            "食品中脂質の大部分を占める。",
+            "エネルギー源として利用される。"
+          ],
+          "answer": "グリセロール（グリセリン）とコレステロールが結合している。",
+          "explanation": "中性脂肪はグリセロール（グリセリン）1分子と脂肪酸3分子が結合した単純脂質です。"
+        },
+        {
+          "id": "nutrition-03-confirm-1",
+          "num": "第2問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-1】飽和脂肪酸は、炭化水素鎖に二重結合が存在する。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "炭化水素鎖に二重結合が存在するのは不飽和脂肪酸です（飽和脂肪酸は二重結合を持ちません）。"
+        },
+        {
+          "id": "nutrition-03-confirm-2",
+          "num": "第3問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-1】短鎖脂肪酸は、バターよりサフラワー油に多く含まれている。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "酪酸などの短鎖脂肪酸はバターなどの乳製品に特徴的に含まれます。"
+        },
+        {
+          "id": "nutrition-03-confirm-3",
+          "num": "第4問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-1】不飽和脂肪酸を多く含む油脂は、常温で固体である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "不飽和脂肪酸を多く含む油脂（植物油や魚油など）は、常温で液体であることが多いです。"
+        },
+        {
+          "id": "nutrition-03-confirm-4",
+          "num": "第5問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-1】飽和脂肪酸は、不飽和脂肪酸より酸化されやすい。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "二重結合を持つ不飽和脂肪酸の方が飽和脂肪酸より酸化されやすい性質があります。"
+        },
+        {
+          "id": "nutrition-03-confirm-5",
+          "num": "第6問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-2】飽和脂肪酸の中には、必須脂肪酸が含まれる。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "必須脂肪酸（n-6系のα-リノレン酸、n-3系のリノール酸など）は不飽和脂肪酸に含まれます。"
+        },
+        {
+          "id": "nutrition-03-confirm-6",
+          "num": "第7問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-2】飽和脂肪酸は、とりすぎると血中コレステロール濃度が上がる。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "飽和脂肪酸の過剰摂取は血中LDLコレステロール濃度上昇などの要因となります。"
+        },
+        {
+          "id": "nutrition-03-confirm-7",
+          "num": "第8問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-2】エイコサペンタエン酸（EPA）は、n-3（ω3）系脂肪酸である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "EPAやDHAは青魚などに多く含まれるn-3（ω3）系多価不飽和脂肪酸です。"
+        },
+        {
+          "id": "nutrition-03-confirm-8",
+          "num": "第9問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-2】レシチンは、代表的な単純脂質である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "レシチン（ホスファチジルコリン）はリン酸を含む複合脂質（リン脂質）です。"
+        },
+        {
+          "id": "nutrition-03-confirm-9",
+          "num": "第10問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "【第3回目-2】悪玉コレステロールと呼ばれるリポたんぱく質として、正しいものを一つ選びなさい。",
+          "options": [
+            "超低密度リポたんぱく質（VLDL）",
+            "低密度リポたんぱく質（LDL）",
+            "高密度リポたんぱく質（HDL）"
+          ],
+          "answer": "低密度リポたんぱく質（LDL）",
+          "explanation": "低密度リポたんぱく質（LDL）は悪玉コレステロール、高密度リポたんぱく質（HDL）は善玉コレステロールと呼ばれます。"
+        }
+      ],
+      "reviewQuestions": [
+        {
+          "id": "nutrition-03-review-0",
+          "num": "復習1",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "エイコサペンタエン酸（EPA）は（　　　）系脂肪酸に分類される。",
+          "answer": "n-3",
+          "explanation": "EPAやDHAはn-3（ω3）系脂肪酸です。"
+        },
+        {
+          "id": "nutrition-03-review-1",
+          "num": "復習2",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "03",
+          "lessonLabel": "第03回",
+          "lessonTitle": "脂質と脂肪酸・コレステロール（第3回目-1・第3回目-2）",
+          "prompt": "悪玉コレステロールと呼ばれるリポたんぱく質は（　　　）である。",
+          "answer": "LDL",
+          "explanation": "低密度リポたんぱく質（LDL）のことです。"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "label": "第04回",
+      "title": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+      "points": [
+        "たんぱく質は20種類のアミノ酸が多数結合してできており、このうちヒト体内で合成できない9種類が必須アミノ酸（不可欠アミノ酸）、体内で合成できるものが非必須アミノ酸（可欠アミノ酸）。グルタミン酸はうま味を持つ。",
+        "複合たんぱく質はアミノ酸だけでなく、糖・脂質・リン酸などの非アミノ酸成分が結合している。グルテリンは単純たんぱく質（小麦などに含まれる）。",
+        "たんぱく質の栄養価は総量だけでなく必須アミノ酸のバランス（アミノ酸スコアなど）で決まり、ご飯と大豆製品を組み合わせるとアミノ酸の補完効果で栄養価が高まる。たんぱく質のエネルギー換算係数は4kcal/g。"
+      ],
+      "confirmQuestions": [
+        {
+          "id": "nutrition-04-confirm-0",
+          "num": "第1問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-1】たんぱく質は、9種類のアミノ酸が多数結合している。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "たんぱく質を構成するアミノ酸は20種類です（必須アミノ酸が9種類）。"
+        },
+        {
+          "id": "nutrition-04-confirm-1",
+          "num": "第2問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-1】ヒトの必須アミノ酸（不可欠アミノ酸）は、12種類である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "ヒトの必須アミノ酸（不可欠アミノ酸）は9種類です。"
+        },
+        {
+          "id": "nutrition-04-confirm-2",
+          "num": "第3問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-1】非必須アミノ酸（可欠アミノ酸）は、ヒト体内で合成できる。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "非必須アミノ酸（可欠アミノ酸）はヒト体内で合成することができます。"
+        },
+        {
+          "id": "nutrition-04-confirm-3",
+          "num": "第4問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-1】グルタミン酸は旨味をもつ。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "グルタミン酸は代表的なうま味成分です。"
+        },
+        {
+          "id": "nutrition-04-confirm-4",
+          "num": "第5問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-1】複合たんぱく質は、アミノ酸だけでつくられている。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "複合たんぱく質はアミノ酸だけでなく、糖や脂質、リン酸などが結合しています。"
+        },
+        {
+          "id": "nutrition-04-confirm-5",
+          "num": "第6問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-2】グルテリンは、複合たんぱく質である。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "グルテリンは単純たんぱく質に分類されます。"
+        },
+        {
+          "id": "nutrition-04-confirm-6",
+          "num": "第7問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-2】たんぱく質の栄養価は、構成するアミノ酸の総量で決まる。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "×",
+          "explanation": "たんぱく質の栄養価はアミノ酸の総量だけでなく、必須アミノ酸のバランス（アミノ酸スコアなど）によって決まります。"
+        },
+        {
+          "id": "nutrition-04-confirm-7",
+          "num": "第8問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-2】ご飯のたんぱく質の栄養価は、大豆製品と組み合わせると高くなる。",
+          "options": [
+            "〇",
+            "×"
+          ],
+          "answer": "〇",
+          "explanation": "ご飯と大豆製品を組み合わせると互いの制限アミノ酸を補い合い、栄養価が高まります。"
+        },
+        {
+          "id": "nutrition-04-confirm-8",
+          "num": "第9問",
+          "type": "choice",
+          "category": "confirm",
+          "categoryLabel": "確認テスト",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "【第4回目-2】たんぱく質は1g、何kcalのエネルギーを発生するか。",
+          "options": [
+            "2kcal",
+            "4kcal",
+            "6kcal",
+            "8kcal",
+            "10kcal"
+          ],
+          "answer": "4kcal",
+          "explanation": "たんぱく質のエネルギー換算係数は4kcal/gです（糖質も4kcal/g、脂質は9kcal/g）。"
+        }
+      ],
+      "reviewQuestions": [
+        {
+          "id": "nutrition-04-review-0",
+          "num": "復習1",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "ヒトの必須アミノ酸（不可欠アミノ酸）は（　　　）種類である。",
+          "answer": "9",
+          "explanation": "たんぱく質を構成するアミノ酸は20種類で、そのうち9種類が必須アミノ酸です。"
+        },
+        {
+          "id": "nutrition-04-review-1",
+          "num": "復習2",
+          "type": "fill",
+          "category": "review",
+          "categoryLabel": "復習問題",
+          "subjectId": "nutrition",
+          "subjectName": "栄養学",
+          "lessonId": "04",
+          "lessonLabel": "第04回",
+          "lessonTitle": "たんぱく質とアミノ酸・栄養価（第4回目-1・第4回目-2）",
+          "prompt": "たんぱく質は1gあたり（　　　）kcalのエネルギーを生じる。",
+          "answer": "4",
+          "explanation": "たんぱく質・炭水化物は4kcal/g、脂質は9kcal/gです。"
+        }
+      ]
+    },
     {
       "id": "05",
       "label": "第05回",
