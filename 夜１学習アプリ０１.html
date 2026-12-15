@@ -373,20 +373,32 @@
       return {records, activeSubjectId:subject.id, selectedLessonId:subject.lessons.some(l => l.id === h.selectedLessonId) ? h.selectedLessonId : 'all', selectedMode:['both','confirm','review'].includes(h.selectedMode) ? h.selectedMode : 'both'};
     }
     function exportHistory() {
-      const blob = new Blob([JSON.stringify({format:'study-app-history',version:1,history:state.history},null,2)], {type:'application/json'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href=url; a.download='study_history_'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const content = JSON.stringify({format:'study-app-history',version:1,history:state.history},null,2);
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText='width:90%;max-width:560px;padding:20px;border:1px solid #94a3b8;border-radius:12px;color:#0f172a;background:white';
+      dialog.innerHTML='<h2>履歴バックアップ</h2><p>下のデータをコピーしてメモなどに保存できます。</p><textarea aria-label="バックアップデータ" readonly style="width:100%;height:180px;border:1px solid #94a3b8"></textarea><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px"><button type="button">コピー</button><button type="button">ファイル保存</button><button type="button">閉じる</button></div>';
+      const area=dialog.querySelector('textarea'); area.value=content;
+      const [copy,download,close]=dialog.querySelectorAll('button');
+      copy.onclick=async()=>{area.focus();area.select();try{await navigator.clipboard.writeText(content);copy.textContent='コピー済み';}catch(e){try{if(document.execCommand('copy')){copy.textContent='コピー済み';return;}}catch(_){} alert('選択したデータを手動でコピーしてください。');}};
+      download.onclick=()=>{try{const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='study_history_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert('ファイル保存ができません。コピーをご利用ください。');}};
+      close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();
     }
-    async function importHistory(file) {
-      if (!file) return;
+    function openHistoryRestore() {
+      const dialog=document.createElement('dialog');dialog.style.cssText='width:90%;max-width:560px;padding:20px;border:1px solid #94a3b8;border-radius:12px;color:#0f172a;background:white';
+      dialog.innerHTML='<h2>履歴復元</h2><p>バックアップデータを貼り付けるか、JSONファイルを選択してください。</p><textarea aria-label="復元データ" style="width:100%;height:180px;border:1px solid #94a3b8"></textarea><input type="file" accept=".json,application/json"><div style="display:flex;gap:12px;margin-top:12px"><button type="button">復元</button><button type="button">閉じる</button></div>';
+      const area=dialog.querySelector('textarea');const input=dialog.querySelector('input');const [restore,close]=dialog.querySelectorAll('button');
+      input.onchange=async()=>{try{const f=input.files[0];if(!f)return;if(f.size>5000000)throw new Error('ファイルが大きすぎます');area.value=await f.text();}catch(e){alert(e.message);}};
+      restore.onclick=()=>{if(importHistoryText(area.value))dialog.close();};close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.appendChild(dialog);dialog.showModal();
+    }
+    function importHistoryText(content) {
       try {
-        if (file.size > 5000000) throw new Error('ファイルが大きすぎます');
-        const next = validateBackup(JSON.parse(await file.text()));
+        if (content.length > 5000000) throw new Error('データが大きすぎます');
+        const next = validateBackup(JSON.parse(content));
         if (!confirm('現在の全科目の履歴をバックアップの内容で置き換えますか？')) return;
         const previous = state.history;
         state.history = next;
         if (!saveHistory()) { state.history = previous; throw new Error('履歴を保存できませんでした'); }
-        state.view='home'; state.activeQueue=[]; state.currentIndex=0; render(); showToast('学習履歴を復元しました');
+        state.view='home'; state.activeQueue=[]; state.currentIndex=0; render(); showToast('学習履歴を復元しました'); return true;
       } catch(e) { alert('復元できませんでした：'+e.message); }
     }
 
@@ -1853,7 +1865,7 @@
       } else if (action === 'export-history') {
         exportHistory();
       } else if (action === 'import-history') {
-        const input = document.createElement('input'); input.type='file'; input.accept='.json,application/json'; input.onchange=()=>importHistory(input.files[0]); input.click();
+        openHistoryRestore();
       } else if (action === 'open-reset-modal') {
         const curSubj = getCurrentSubject();
         resetCurrentSubjectLabel.textContent = `「${curSubj.name}」の履歴をリセット`;
