@@ -587,7 +587,19 @@
 
     // 学習セッション開始
     function sessionKey(o) {
-      return JSON.stringify([o.allSubjectsMix ? 'all' : o.subjectId, o.lessonId, o.mode, !!o.shuffle, !!o.onlyWeak, o.specificIds ? [...o.specificIds].sort() : null]);
+      return JSON.stringify([o.allSubjectsMix ? 'all' : o.subjectId, o.lessonId, o.mode, !!o.onlyWeak, o.specificIds ? [...o.specificIds].sort() : null]);
+    }
+    // Migrate old ordered/random slots without double-counting historical answers.
+    function migrateSessions() {
+      const sessions = state.history.sessions;
+      for (const [oldKey, entry] of Object.entries(sessions)) {
+        if (!entry || !entry.options) continue;
+        const key = sessionKey(entry.options);
+        if (key === oldKey) continue;
+        const existing = sessions[key];
+        if (!existing || entry.sessionAnswered > existing.sessionAnswered) sessions[key] = entry;
+        delete sessions[oldKey];
+      }
     }
     function persistSession() {
       if (!state.sessionStartOptions || state.view !== 'quiz') return;
@@ -613,9 +625,10 @@
 
       const options = {subjectId, lessonId, mode, shuffle, onlyWeak, specificIds, allSubjectsMix};
       const key = sessionKey(options);
+      migrateSessions();
       const saved = state.history.sessions[key];
       if (saved && !restart) {
-        const queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
+        let queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
         if (queue.every(Boolean) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
           Object.assign(state, saved, {activeQueue: queue, sessionStartOptions: options, isWeakSession: !!onlyWeak, isAllSubjectsMixSession: !!allSubjectsMix, view: 'quiz'});
           if (state.lastJudge !== null) {
@@ -629,6 +642,19 @@
               state.revealed = false;
               state.lastJudge = null;
             }
+          }
+          if (state.view === 'quiz') {
+            if (!!saved.options.shuffle !== !!shuffle) {
+              const done = queue.slice(0, state.currentIndex);
+              const remaining = queue.slice(state.currentIndex);
+              const order = new Map(ALL_QUESTIONS.map((q, i) => [q.id, i]));
+              const tail = shuffle ? shuffleArray(remaining) : remaining.sort((a,b) => order.get(a.id)-order.get(b.id));
+              state.activeQueue = done.concat(tail);
+              state.userAnswer = null;
+              state.revealed = false;
+              state.lastJudge = null;
+            }
+            persistSession();
           }
           render(); mainContent.scrollTop = 0; return;
         }
@@ -666,6 +692,7 @@
       state.isWeakSession = Boolean(onlyWeak);
       state.isAllSubjectsMixSession = Boolean(allSubjectsMix);
       state.view = 'quiz';
+      persistSession();
       render();
       mainContent.scrollTop = 0;
     }
@@ -1420,6 +1447,7 @@
             state.userAnswer = null;
             state.revealed = false;
             state.lastJudge = null;
+            persistSession();
             renderQuiz();
             mainContent.scrollTop = 0;
           } else {
