@@ -424,6 +424,9 @@
     }
 
     // 科目別または全体の弱点ID一覧
+    function weakLevel(rec) {
+      return rec ? (Number.isInteger(rec.weakLevel) ? Math.max(0, rec.weakLevel) : (rec.weak ? 1 : 0)) : 0;
+    }
     function getWeakQuestionIds(subjectId = null) {
       return Object.entries(state.history.records)
         .filter(([qId, rec]) => {
@@ -433,7 +436,7 @@
           const q = ALL_QUESTIONS.find((item) => item.id === qId);
           return q && q.subjectId === subjectId;
         })
-        .map(([qId]) => qId);
+        .map(([qId]) => qId).sort((a,b) => weakLevel(state.history.records[b])-weakLevel(state.history.records[a]));
     }
 
     // 科目別または全体の統計
@@ -633,7 +636,7 @@
         queue = ALL_QUESTIONS.filter((q) => specificIds.includes(q.id));
       } else if (onlyWeak) {
         const weakIds = allSubjectsMix ? getWeakQuestionIds(null) : getWeakQuestionIds(subjectId);
-        queue = ALL_QUESTIONS.filter((q) => weakIds.includes(q.id));
+        queue = weakIds.map(id => ALL_QUESTIONS.find(q => q.id === id)).filter(Boolean);
       } else if (allSubjectsMix) {
         queue = ALL_QUESTIONS.filter(q => mode === 'both' || q.category === mode);
         if (shuffle) queue = shuffleArray(queue);
@@ -641,7 +644,7 @@
         queue = getFilteredQuestions(subjectId, lessonId, mode);
       }
 
-      if (shuffle && !allSubjectsMix) {
+      if (shuffle && !allSubjectsMix && !onlyWeak) {
         queue = shuffleArray(queue);
       }
 
@@ -677,13 +680,15 @@
       };
       const attempts = prev.attempts + 1;
       const correct = prev.correct + (isCorrect ? 1 : 0);
-      const weak = isCorrect ? false : true;
+      const beforeWeak = weakLevel(prev);
+      const level = Math.max(0, beforeWeak + (isCorrect ? -1 : 1));
+      const weak = level > 0;
 
       state.history.records[questionId] = {
         attempts,
         correct,
         lastResult: isCorrect ? 'correct' : 'wrong',
-        weak
+        weak, weakLevel: level, beforeWeak
       };
       state.sessionAnswered += 1;
       if (isCorrect) {
@@ -707,7 +712,8 @@
         const delta = isCorrect ? 1 : -1;
         rec.correct = Math.max(0, Math.min(rec.attempts, rec.correct + delta));
         rec.lastResult = judge;
-        rec.weak = !isCorrect;
+        rec.weakLevel = Math.max(0, (rec.beforeWeak ?? Math.max(0, weakLevel(rec) + (previousJudge === "correct" ? 1 : -1))) + (isCorrect ? -1 : 1));
+        rec.weak = rec.weakLevel > 0;
         state.sessionCorrect += delta;
         if (isCorrect) state.sessionWrongIds = state.sessionWrongIds.filter(id => id !== questionId);
         else if (!state.sessionWrongIds.includes(questionId)) state.sessionWrongIds.push(questionId);
@@ -724,6 +730,7 @@
         weak: false
       };
       prev.weak = !prev.weak;
+      prev.weakLevel = prev.weak ? 1 : 0;
       state.history.records[questionId] = prev;
       saveHistory();
       updateNavAndBadges();
@@ -873,7 +880,7 @@
             </div>
             <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
               <div class="text-[10px] text-slate-300">要復習</div>
-              <div class="text-base font-bold text-rose-300 mt-0.5">${currentWeakIds.length}<span class="text-xs font-normal text-slate-300">問</span></div>
+              <div class="text-base font-bold text-rose-300 mt-0.5">${currentWeakIds.length}<span class="text-xs font-normal text-slate-300">問</span></div><div class="text-[10px] text-slate-300">特に苦手 ${currentWeakIds.filter(id => weakLevel(state.history.records[id]) >= 3).length}問</div>
             </div>
           </div>
 
@@ -1408,7 +1415,7 @@
     // 要復習（弱点）管理画面（科目別表示＋4科目全体表示切替）
     function renderReview() {
       const currentSubj = getCurrentSubject();
-      const subjectWeakIds = getWeakQuestionIds(currentSubj.id);
+      const subjectWeakIds = getWeakQuestionIds(state.history.selectedMix ? null : currentSubj.id);
       const allWeakIds = getWeakQuestionIds(null);
       const weakQuestions = subjectWeakIds
         .map((id) => ALL_QUESTIONS.find((q) => q.id === id))
@@ -1425,7 +1432,7 @@
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
                         ${state.history.selectedMix ? escapeHtml(q.subjectName)+"・" : ""}${q.lessonLabel}・${q.num}（${q.categoryLabel}）
                       </span>
-                      <span class="text-[11px] text-slate-500">解答${rec.attempts}回／正解${rec.correct}回</span>
+                      <span class="text-[11px] text-slate-500">苦手度 ${weakLevel(rec)} ・ 解答${rec.attempts}回／正解${rec.correct}回</span>
                     </div>
                     <p class="text-xs sm:text-sm font-bold text-navy-900 leading-relaxed">${formatMultiline(q.prompt)}</p>
                     <div class="mt-2 text-xs font-bold text-teal-700 bg-teal-50/80 rounded-xl px-3 py-2">
@@ -1766,6 +1773,7 @@
         const qId = actionEl.dataset.qid;
         if (state.history.records[qId]) {
           state.history.records[qId].weak = false;
+          state.history.records[qId].weakLevel = 0;
           saveHistory();
           updateNavAndBadges();
           showToast('要復習リストから解除しました');
