@@ -268,7 +268,7 @@
             lessonLabel: lesson.label,
             lessonTitle: lesson.title,
             category: 'confirm',
-            categoryLabel: '確認テスト'
+            categoryLabel: '確認問題'
           });
         });
         (lesson.reviewQuestions || []).forEach((q, idx) => {
@@ -837,7 +837,7 @@
                   data-mode="confirm"
                   class="py-2 px-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-[11px] font-bold text-white transition"
                 >
-                  確認テスト
+                  確認問題
                 </button>
                 <button
                   type="button"
@@ -871,13 +871,14 @@
           </div>
           <div class="flex items-center gap-2 mt-2.5"><label for="lessonSelect" class="text-xs font-bold shrink-0">出題範囲</label><select id="lessonSelect" ${mix?'disabled':''} class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm"><option value="all" ${mix || state.history.selectedLessonId==='all'?'selected':''}>全授業回</option>${mix?'':lessonOptionsHtml}</select></div>
           <div class="text-xs font-bold mt-2.5">問題の種類 <span class="font-normal text-slate-500">（複数選択可）</span></div>
-          <div class="flex gap-4 text-sm"><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="confirmMode" ${mode==='both'||mode==='confirm'?'checked':''}>確認テスト</label><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="reviewMode" ${mode==='both'||mode==='review'?'checked':''}>復習問題</label></div>
+          <div class="flex gap-4 text-sm"><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="confirmMode" ${mode==='both'||mode==='confirm'?'checked':''}>確認問題</label><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="reviewMode" ${mode==='both'||mode==='review'?'checked':''}>復習問題</label></div>
           <div class="text-xs font-bold">出題順序</div>
           <div class="flex gap-4 text-sm"><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="radio" name="quizOrder" value="ordered" ${!state.history.selectedShuffle?'checked':''}>順番通り</label><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="radio" name="quizOrder" value="random" ${state.history.selectedShuffle?'checked':''}>ランダム</label></div>
-          <button type="button" data-action="start-selected" ${mode==='none'?'disabled':''} class="w-full rounded-xl bg-teal-600 text-white font-bold text-base py-3 disabled:opacity-40">テスト開始</button>
+          <button type="button" data-action="start-selected" ${mode==='none'?'disabled':''} class="w-full rounded-xl bg-teal-600 text-white font-bold text-base py-3 disabled:opacity-40">学習開始</button>
           ${mode==='none'?'<p class="text-xs text-rose-600 mt-1">問題の種類を1つ以上選択してください。</p>':''}
         </section>
-        <button data-action="exam-open" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 mb-3">${state.history.exam ? '模擬試験の続き・結果' : '模擬試験（タイムアタック）'}</button>
+        <button data-action="exam-open" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 mb-3">${state.history.exam && !state.history.exam.result ? '模擬試験の続き' : '模擬試験開始'}</button>
+        <button data-action="exam-history" class="w-full rounded-xl border border-slate-300 bg-white font-bold py-3 mb-3">模擬試験の結果・履歴</button>
         <!-- 2. 全体サマリー＆選択中科目の進捗サマリー -->
         <section class="bg-navy-900 text-white rounded-3xl p-4 shadow-md mb-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -1699,10 +1700,12 @@
     }
 
     function render() {
+      if(state.view !== "exam") document.getElementById("examFixedBar")?.remove();
       updateNavAndBadges();
       const currentSubj = getCurrentSubject();
 
       if (state.view === 'exam') { renderExam(); return; }
+      if (state.view === 'exam-history') { renderExamHistory(); return; }
       if (state.view === 'home') {
         headerTitle.textContent = `夜１学習アプリ`;
         headerBackBtn.classList.add('hidden');
@@ -1915,10 +1918,27 @@
     const examPool = sid => ALL_QUESTIONS.filter(q=>q.category==='confirm' && (sid==='all'||q.subjectId===sid));
     const examButton = (action,label) => `<button type="button" data-action="${action}" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 my-2">${label}</button>`;
     const examTime = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-    const examAnswered = e => e.ids.filter(id=>Array.isArray(e.answers[id])?e.answers[id].length>0:String(e.answers[id]??'').trim()!=='').length;
+    const examFillChoices = {
+      'nutrition-01-confirm-0': [['栄養素','消化酵素','ホルモン','代謝産物']],
+      'nutrition-01-confirm-1': [['炭水化物、たんぱく質、脂質、ビタミン、ミネラル','炭水化物、たんぱく質、脂質、水、食物繊維','炭水化物、脂質、ビタミン、水、ミネラル','たんぱく質、脂質、ビタミン、ミネラル、食物繊維']],
+      'nutrition-01-confirm-10': [['グルコース（ぶどう糖）、フルクトース（果糖）、ガラクトース','グルコース（ぶどう糖）、スクロース、マルトース','フルクトース（果糖）、ラクトース、スクロース','ガラクトース、デンプン、グリコーゲン']],
+      'nutrition-02-confirm-3': [['グリコーゲン','セルロース','スクロース','マルトース']],
+      'food_science_1-03-confirm-4': [['玄米','白米','もち米','精白麦'],['白米','玄米','もち米','精白麦'],['ビタミンB1','ビタミンC','ビタミンA','ビタミンD'],['ビタミンC','ビタミンB1','ビタミンA','ビタミンD']]
+    };
+    function examFillOptions(q,e){
+      const groups=examFillChoices[q.id];
+      if(!groups) return '<p>選択肢が未設定です。</p>';
+      const a=e.answers[q.id];
+      return groups.map((g,i)=>{
+        const opts=g.slice().sort((x,y)=>x.localeCompare(y,'ja'));
+        const selected=groups.length===1?(Array.isArray(a)?a[0]:a):Array.isArray(a)?a[i]:'';
+        return `<div class="my-2"><label class="block font-bold">${groups.length>1?String.fromCharCode(65+i):'解答'}<select data-exam-id="${q.id}" data-exam-slot="${i}" class="block w-full border rounded p-2 font-normal"><option value="">選択してください</option>${opts.map(o=>`<option value="${escapeHtml(o)}" ${selected===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select></label></div>`;
+      }).join('');
+    }
+    const examAnswered = e => e.ids.filter(id=>examQuestions.get(id).type==='fill' && examFillChoices[id]?.length>1 ? Array.isArray(e.answers[id]) && examFillChoices[id].every((_,i)=>!!e.answers[id][i]) : Array.isArray(e.answers[id])?e.answers[id].length>0:String(e.answers[id]??'').trim()!=='').length;
     function examCorrect(q,a) {
       if(q.type==='multi') return JSON.stringify((Array.isArray(a)?a:[]).slice().sort())===JSON.stringify((Array.isArray(q.answer)?q.answer:[q.answer]).slice().sort());
-      if(q.type==='fill') return String(a??'').normalize('NFKC').replace(/\s/g,'')===String(q.answer).normalize('NFKC').replace(/\s/g,'');
+      if(q.type==='fill') return String(Array.isArray(a)?a.join('、'):a??'').normalize('NFKC').replace(/\s/g,'')===String(q.answer).normalize('NFKC').replace(/\s/g,'');
       return a===q.answer;
     }
     function finishExam() {
@@ -1927,28 +1947,53 @@
       const results=e.ids.map(id=>({id,correct:examCorrect(examQuestions.get(id),e.answers[id])}));
       e.result={correct:results.filter(r=>r.correct).length,total:e.ids.length,seconds:Math.max(0,Math.floor((Math.min(now,e.deadline)-e.started)/1000)),results,ended:Math.min(now,e.deadline),subjectIds:[...new Set(e.ids.map(id=>examQuestions.get(id).subjectId))],scope:e.scope};
       for(const r of results){const prev=state.history.records[r.id]||{attempts:0,correct:0};const beforeWeak=weakLevel(prev), level=Math.max(0,beforeWeak+(r.correct?-1:1));state.history.records[r.id]={...prev,attempts:prev.attempts+1,correct:prev.correct+Number(r.correct),lastResult:r.correct?'correct':'wrong',weak:level>0,weakLevel:level,beforeWeak};}
-      state.history.examResults.push({...e.result,results:undefined});
+      state.history.examResults.push(examArchive(e));
+      state.history.exam=null;
       if(!saveHistory()){state.history=JSON.parse(old);showToast('試験結果を保存できませんでした');return;}
-      updateNavAndBadges();if(state.view==='exam')renderExam();
+      updateNavAndBadges();if(state.view==='exam'){state.view='exam-history';examDetail=state.history.examResults.length-1;render();}else if(state.view==='home')render();
     }
     function examTick(){const e=state.history.exam;if(!e||e.result)return;const remaining=Math.max(0,Math.ceil((e.deadline-Date.now())/1000));if(!remaining){finishExam();return;}const el=document.getElementById('examClock');if(el)el.textContent=examTime(remaining);}
     function renderExam(){
+      document.getElementById("examFixedBar")?.remove();
       headerTitle.textContent='模擬試験';headerBackBtn.classList.remove('hidden');headerBackBtn.classList.add('flex');
+      migrateExam();
       const e=state.history.exam;
-      if(!e){const sid=state.history.selectedMix?'all':state.history.activeSubjectId;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4 border"><h2 class="font-bold">模擬試験・タイムアタック</h2><p class="text-xs my-2">確認テストからランダム出題</p><label>科目<select id="examScope" class="w-full border rounded p-2">${[...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===sid?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><div class="grid grid-cols-2 gap-2 my-3"><label>出題数（問）<input id="examCount" type="number" min="1" max="${examPool(sid).length}" value="${Math.min(30,examPool(sid).length)}" class="w-full border rounded p-2"></label><label>制限時間（分）<input id="examMinutes" type="number" min="1" max="300" value="50" class="w-full border rounded p-2"></label></div><p id="examMax" class="text-xs">最大${examPool(sid).length}問</p>${examButton('exam-start','模擬試験開始')}</section>`;document.getElementById('examScope').onchange=ev=>{const n=examPool(ev.target.value).length;const c=document.getElementById('examCount');c.max=n;c.value=Math.min(Number(c.value)||30,n);document.getElementById('examMax').textContent=`最大${n}問`;};return;}
-      if(e.result){const r=e.result;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4"><h2 class="font-bold">試験結果</h2><p class="text-2xl font-bold my-2">${r.correct} / ${r.total}問（${Math.round(r.correct/r.total*100)}%）</p><p>所要時間 ${examTime(r.seconds)}</p>${examButton('exam-new','新しい模擬試験')}</section>`+r.results.map((a,i)=>{const q=examQuestions.get(a.id);return `<section class="bg-white rounded-xl p-3 my-2 border"><b>第${i+1}問 ${a.correct?'〇 正解':'× 不正解'}</b><p>${formatMultiline(q.prompt)}</p><p>あなたの解答：${escapeHtml(Array.isArray(e.answers[a.id])?e.answers[a.id].join('・'):e.answers[a.id]||'未解答')}</p><p>正解：${escapeHtml(getCorrectAnswerLabel(q))}</p><p class="text-sm">${formatMultiline(q.explanation||'')}</p></section>`;}).join('');return;}
-      mainContent.innerHTML=`<div class="sticky top-0 z-10 bg-white border rounded-xl p-2 shadow"><div class="flex justify-between font-bold"><span id="examProgress">解答済み ${examAnswered(e)} / ${e.ids.length}問</span><span class="text-rose-700">残り <span id="examClock">${examTime(Math.max(0,Math.ceil((e.deadline-Date.now())/1000)))}</span></span></div>${examButton('exam-finish','テスト完了')}</div>`+e.ids.map((id,i)=>{const q=examQuestions.get(id), a=e.answers[id];const opts=q.type==='ox'?[{key:'〇',text:'〇'},{key:'×',text:'×'}]:q.options||[];return `<section class="bg-white border rounded-xl p-3 my-2"><b>第${i+1}問</b><p class="my-2">${formatMultiline(q.prompt)}</p>${q.type==='fill'?`<input data-exam-id="${id}" type="text" class="w-full border rounded p-2" value="${escapeHtml(a||'')}" placeholder="解答を入力">`:opts.map(o=>`<label class="flex gap-2 items-start py-2"><input data-exam-id="${id}" name="exam-${id}" type="${q.type==='multi'?'checkbox':'radio'}" value="${escapeHtml(o.key)}" ${ (Array.isArray(a)?a.includes(o.key):a===o.key)?'checked':''} class="mt-1 w-5 h-5 shrink-0"><span>${formatMultiline(o.text)}</span></label>`).join('')}</section>`;}).join('')+examButton('exam-finish','テスト完了');
+      if(!e || e.result){const sid=state.history.selectedMix?'all':state.history.activeSubjectId;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4 border"><h2 class="font-bold">模擬試験・タイムアタック</h2><p class="text-xs my-2">確認問題からランダム出題</p><label>科目<select id="examScope" class="w-full border rounded p-2">${[...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===sid?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><div class="grid grid-cols-2 gap-2 my-3"><label>出題数（問）<input id="examCount" type="number" min="1" max="${examPool(sid).length}" value="${Math.min(30,examPool(sid).length)}" class="w-full border rounded p-2"></label><label>制限時間（分）<input id="examMinutes" type="number" min="1" max="300" value="50" class="w-full border rounded p-2"></label></div><p id="examMax" class="text-xs">最大${examPool(sid).length}問</p>${examButton('exam-start','模擬試験開始')}</section>`;document.getElementById('examScope').onchange=ev=>{const n=examPool(ev.target.value).length;const c=document.getElementById('examCount');c.max=n;c.value=Math.min(Number(c.value)||30,n);document.getElementById('examMax').textContent=`最大${n}問`;};return;}
+
+      document.querySelector('#app > header').insertAdjacentHTML('beforeend',`<div id="examFixedBar" class="bg-white text-slate-800 border rounded-xl p-2 mt-2"><div class="flex justify-between font-bold"><span id="examProgress">解答済み ${examAnswered(e)} / ${e.ids.length}問</span><span class="text-rose-700">残り <span id="examClock">${examTime(Math.max(0,Math.ceil((e.deadline-Date.now())/1000)))}</span></span></div>${examButton('exam-finish','テスト完了')}</div>`);
+      document.querySelector('#examFixedBar button').addEventListener('click',()=>examAction('exam-finish'));
+      mainContent.innerHTML=e.ids.map((id,i)=>{const q=examQuestions.get(id), a=e.answers[id];const opts=q.type==='ox'?[{key:'〇',text:'〇'},{key:'×',text:'×'}]:q.options||[];return `<section class="bg-white border rounded-xl p-3 my-2"><b>第${i+1}問</b><p class="my-2">${formatMultiline(q.prompt)}</p>${q.type==='fill'?examFillOptions(q,e):opts.map(o=>`<label class="flex gap-2 items-start py-2"><input data-exam-id="${id}" name="exam-${id}" type="${q.type==='multi'?'checkbox':'radio'}" value="${escapeHtml(o.key)}" ${ (Array.isArray(a)?a.includes(o.key):a===o.key)?'checked':''} class="mt-1 w-5 h-5 shrink-0"><span>${formatMultiline(o.text)}</span></label>`).join('')}</section>`;}).join('')+examButton('exam-finish','テスト完了');
     }
     function examAction(action){
-      if(action==='exam-open'){state.view='exam';render();mainContent.scrollTop=0;examTick();}
+      if(action==='exam-open'){migrateExam();state.view='exam';render();mainContent.scrollTop=0;examTick();}
       if(action==='exam-start'){const scope=document.getElementById('examScope').value,n=Number(document.getElementById('examCount').value),m=Number(document.getElementById('examMinutes').value),pool=examPool(scope);if(!Number.isInteger(n)||n<1||n>pool.length||!Number.isInteger(m)||m<1||m>300){showToast('出題数・制限時間を確認してください');return;}const started=Date.now();state.history.exam={scope,ids:shuffleArray(pool.slice()).slice(0,n).map(q=>q.id),answers:{},started,deadline:started+m*60000};if(!saveHistory()){state.history.exam=null;showToast('試験を保存できませんでした');return;}renderExam();mainContent.scrollTop=0;}
       if(action==='exam-finish'){const e=state.history.exam;if(!e||e.result)return;const left=e.ids.length-examAnswered(e);if(confirm(`テストを終了して採点しますか？${left?'\n未解答 '+left+'問は不正解になります。':''}`)){finishExam();mainContent.scrollTop=0;}else examTick();}
-      if(action==='exam-new'){state.history.exam=null;saveHistory();renderExam();mainContent.scrollTop=0;}
+      if(action==='exam-history'){migrateExam();examDetail=-1;state.view='exam-history';render();mainContent.scrollTop=0;}
+      if(action.startsWith('exam-detail-')){examDetail=Number(action.slice(12));state.view='exam-history';render();mainContent.scrollTop=0;}
+      if(action==='exam-new'){state.view='exam';render();mainContent.scrollTop=0;}
     }
-    mainContent.addEventListener('input',ev=>{const el=ev.target,id=el.dataset.examId,e=state.history.exam;if(!id||!e||e.result)return;if(Date.now()>=e.deadline){finishExam();return;}if(el.type==='checkbox'){e.answers[id]=Array.from(mainContent.querySelectorAll(`input[name="exam-${id}"]:checked`)).map(x=>x.value);}else e.answers[id]=el.value;if(!saveHistory())showToast('解答を保存できませんでした');const p=document.getElementById('examProgress');if(p)p.textContent=`解答済み ${examAnswered(e)} / ${e.ids.length}問`;});
+    mainContent.addEventListener('input',ev=>{const el=ev.target,id=el.dataset.examId,e=state.history.exam;if(!id||!e||e.result)return;if(Date.now()>=e.deadline){finishExam();return;}if(el.dataset.examSlot!==undefined && examFillChoices[id]?.length>1){const a=Array.isArray(e.answers[id])?e.answers[id].slice():[];a[Number(el.dataset.examSlot)]=el.value;e.answers[id]=a;}else if(el.type==='checkbox'){e.answers[id]=Array.from(mainContent.querySelectorAll(`input[name="exam-${id}"]:checked`)).map(x=>x.value);}else e.answers[id]=el.value;if(!saveHistory())showToast('解答を保存できませんでした');const p=document.getElementById('examProgress');if(p)p.textContent=`解答済み ${examAnswered(e)} / ${e.ids.length}問`;});
     setInterval(examTick,500);document.addEventListener('visibilitychange',examTick);
 
+
+    let examDetail=-1, examFilter='all-records', examCompare='';
+    function examArchive(e){return {...e.result,started:e.started,limitMinutes:(e.deadline-e.started)/60000,answers:JSON.parse(JSON.stringify(e.answers)),results:e.result.results.map(a=>{const q=examQuestions.get(a.id);return {...a,prompt:q.prompt,correctLabel:getCorrectAnswerLabel(q),explanation:q.explanation||''};})};}
+    function migrateExam(){const e=state.history.exam;if(!e?.result)return;const old=JSON.stringify(state.history);const r=examArchive(e);const i=state.history.examResults.findIndex(x=>x.ended===r.ended&&x.scope===r.scope);if(i>=0)state.history.examResults[i]=r;else state.history.examResults.push(r);state.history.exam=null;if(!saveHistory())state.history=JSON.parse(old);}
+    const examName=id=>id==='all'?'全科目ミックス':SUBJECTS_DATA.find(s=>s.id===id)?.name||'不明';
+    const examDate=t=>t?new Date(t).toLocaleString('ja-JP'):'日時不明';
+    function examGraph(rows,key,label,max){if(!rows.length)return '';const vals=rows.map(key);const top=Math.max(1,max||Math.max(...vals));const pts=vals.map((v,i)=>[rows.length===1?160:32+i*256/(rows.length-1),110-v/top*90]);return `<div class="my-3"><b>${label}</b><svg viewBox="0 0 320 140" class="w-full" role="img" aria-label="${label}の推移"><path d="M32 20 V110 H288" fill="none" stroke="#94a3b8"/><text x="2" y="20" font-size="10">${Math.round(top)}</text><text x="12" y="110" font-size="10">0</text><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#0f766e" stroke-width="2"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#0f766e"><title>${escapeHtml(examDate(rows[i].ended))}: ${vals[i].toFixed(1)}</title></circle>`).join('')}<text x="32" y="130" font-size="10">初回</text><text x="260" y="130" font-size="10">最新</text></svg></div>`;}
+    function renderExamHistory(){
+      headerTitle.textContent='模擬試験の結果・履歴';headerBackBtn.classList.remove('hidden');headerBackBtn.classList.add('flex');
+      const records=state.history.examResults||[], r=records[examDetail];
+      if(examDetail>=0&&r){mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><h2 class="font-bold">${escapeHtml(examName(r.scope))}　試験結果</h2><p>${escapeHtml(examDate(r.started||r.ended))}</p><p class="text-2xl font-bold">${r.correct} / ${r.total}問（${Math.round(r.correct/r.total*100)}%）</p><p>所要時間 ${examTime(r.seconds)}　制限時間 ${r.limitMinutes??'不明'}分</p>${examButton('exam-history','結果・履歴に戻る')}</section>`+(r.results?r.results.map((a,i)=>`<section class="bg-white rounded-xl p-3 my-2 border"><b>第${i+1}問 ${a.correct?'〇 正解':'× 不正解'}</b><p>${formatMultiline(a.prompt||'')}</p><p>あなたの解答：${escapeHtml(Array.isArray(r.answers?.[a.id])?r.answers[a.id].join('・'):r.answers?.[a.id]||'未解答')}</p><p>正解：${escapeHtml(a.correctLabel||'')}</p><p class="text-sm">${formatMultiline(a.explanation||'')}</p></section>`).join(''):'<p class="p-3">旧バージョンの記録のため、解答詳細はありません。</p>');return;}
+      const rows=records.map((r,i)=>({...r,i})).filter(r=>examFilter==='all-records'||r.scope===examFilter).sort((a,b)=>a.ended-b.ended);
+      const groups=[...new Set(rows.map(r=>`${r.scope}|${r.total}`))];if(!groups.includes(examCompare))examCompare=groups[0]||'';const compare=rows.filter(r=>`${r.scope}|${r.total}`===examCompare);
+      mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><label>科目<select id="examHistoryFilter" class="w-full border rounded p-2">${[['all-records','すべて'],...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===examFilter?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label>${groups.length?`<label class="block mt-3">成績推移（同じ科目・出題数）<select id="examCompare" class="w-full border rounded p-2">${groups.map(g=>{const [id,n]=g.split('|');return `<option value="${g}" ${g===examCompare?'selected':''}>${escapeHtml(examName(id))} ${n}問</option>`;}).join('')}</select></label>${examGraph(compare,r=>r.correct/r.total*100,'正答率（%）',100)}${examGraph(compare,r=>r.seconds/60,'所要時間（分）')}`:''}</section><h2 class="font-bold my-3">試験履歴</h2>${rows.slice().reverse().map(r=>`<button data-action="exam-detail-${r.i}" class="block w-full text-left bg-white rounded-xl border p-3 mb-2"><span class="text-xs">${escapeHtml(examDate(r.started||r.ended))}</span><br><b>${escapeHtml(examName(r.scope))}　${Math.round(r.correct/r.total*100)}%</b><br><span class="text-sm">${r.correct}/${r.total}問　所要時間 ${examTime(r.seconds)}</span></button>`).join('')||'<p>まだ模擬試験の記録がありません。</p>'}`;
+      document.getElementById('examHistoryFilter').onchange=ev=>{examFilter=ev.target.value;renderExamHistory();};const c=document.getElementById('examCompare');if(c)c.onchange=ev=>{examCompare=ev.target.value;renderExamHistory();};
+    }
+
     // 初期描画
+    migrateExam();
     if(state.history.exam && !state.history.exam.result) state.view="exam";
     render(); examTick();
   </script>
