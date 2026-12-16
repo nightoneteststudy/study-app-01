@@ -1946,7 +1946,7 @@
       const now=Date.now(); const old=JSON.stringify(state.history);
       const results=e.ids.map(id=>({id,correct:examCorrect(examQuestions.get(id),e.answers[id])}));
       e.result={correct:results.filter(r=>r.correct).length,total:e.ids.length,seconds:Math.max(0,Math.floor((Math.min(now,e.deadline)-e.started)/1000)),results,ended:Math.min(now,e.deadline),subjectIds:[...new Set(e.ids.map(id=>examQuestions.get(id).subjectId))],scope:e.scope};
-      for(const r of results){const prev=state.history.records[r.id]||{attempts:0,correct:0};const beforeWeak=weakLevel(prev), level=Math.max(0,beforeWeak+(r.correct?-1:1));state.history.records[r.id]={...prev,attempts:prev.attempts+1,correct:prev.correct+Number(r.correct),lastResult:r.correct?'correct':'wrong',weak:level>0,weakLevel:level,beforeWeak};}
+      for(const r of results){const prev=state.history.records[r.id]||{attempts:0,correct:0};const beforeWeak=weakLevel(prev), level=Math.max(0,beforeWeak+(r.correct?-1:1));state.history.records[r.id]={...prev,attempts:prev.attempts,correct:prev.correct,weak:level>0,weakLevel:level};}
       state.history.examResults.push(examArchive(e));
       state.history.exam=null;
       if(!saveHistory()){state.history=JSON.parse(old);showToast('試験結果を保存できませんでした');return;}
