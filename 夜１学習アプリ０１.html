@@ -427,6 +427,20 @@
     function weakLevel(rec) {
       return rec ? (Number.isInteger(rec.weakLevel) ? Math.max(0, rec.weakLevel) : (rec.weak ? 1 : 0)) : 0;
     }
+    function everWeak(rec) {
+      return !!rec && (rec.everWeak === true || weakLevel(rec) > 0 || (rec.attempts || 0) > (rec.correct || 0));
+    }
+    function getMasteredCount(subjectId = null) {
+      return ALL_QUESTIONS.filter(q => (!subjectId || q.subjectId === subjectId) && everWeak(state.history.records[q.id]) && weakLevel(state.history.records[q.id]) === 0).length;
+    }
+    function renderWeakStats(subjectId = null) {
+      const ids = getWeakQuestionIds(subjectId);
+      return `<div class="grid grid-cols-3 gap-2 mt-2 mb-3 text-center">
+        <div class="bg-slate-50 rounded-xl p-2"><div class="text-[11px] text-slate-600">苦手問題</div><div class="text-lg font-bold text-rose-600">${ids.length}<span class="text-xs">問</span></div></div>
+        <div class="bg-rose-50 rounded-xl p-2"><div class="text-[11px] text-rose-700">特に苦手</div><div class="text-lg font-bold text-rose-700">${ids.filter(id => weakLevel(state.history.records[id]) >= 3).length}<span class="text-xs">問</span></div></div>
+        <div class="bg-teal-50 rounded-xl p-2"><div class="text-[11px] text-teal-700">克服済み</div><div class="text-lg font-bold text-teal-700">${getMasteredCount(subjectId)}<span class="text-xs">問</span></div></div>
+      </div>`;
+    }
     function getWeakQuestionIds(subjectId = null) {
       return Object.entries(state.history.records)
         .filter(([qId, rec]) => {
@@ -688,7 +702,7 @@
         attempts,
         correct,
         lastResult: isCorrect ? 'correct' : 'wrong',
-        weak, weakLevel: level, beforeWeak
+        weak, weakLevel: level, beforeWeak, everWeak: everWeak(prev) || !isCorrect, beforeEverWeak: everWeak(prev)
       };
       state.sessionAnswered += 1;
       if (isCorrect) {
@@ -714,6 +728,7 @@
         rec.lastResult = judge;
         rec.weakLevel = Math.max(0, (rec.beforeWeak ?? Math.max(0, weakLevel(rec) + (previousJudge === "correct" ? 1 : -1))) + (isCorrect ? -1 : 1));
         rec.weak = rec.weakLevel > 0;
+        rec.everWeak = (rec.beforeEverWeak ?? everWeak(rec)) || !isCorrect;
         state.sessionCorrect += delta;
         if (isCorrect) state.sessionWrongIds = state.sessionWrongIds.filter(id => id !== questionId);
         else if (!state.sessionWrongIds.includes(questionId)) state.sessionWrongIds.push(questionId);
@@ -729,6 +744,7 @@
         lastResult: null,
         weak: false
       };
+      prev.everWeak = true;
       prev.weak = !prev.weak;
       prev.weakLevel = prev.weak ? 1 : 0;
       state.history.records[questionId] = prev;
@@ -897,8 +913,13 @@
         </section>
 
         <section class="bg-white rounded-2xl border border-warm-border p-3 mb-3">
-          <h2 class="text-sm font-bold mb-2">科目別の学習状況</h2>${progressCards}
+          <h2 class="text-sm font-bold">苦手問題の学習状況</h2>
+          ${renderWeakStats(mix ? null : currentSubj.id)}
           <button type="button" data-action="${mix?'start-all-weak':'start-weak'}" class="w-full py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-bold">${mix?'全科目':escapeHtml(currentSubj.name)}の苦手問題に挑戦する</button>
+        </section>
+        <section class="bg-white rounded-2xl border border-warm-border p-3 mb-3">
+          <h2 class="text-sm font-bold mb-2">科目別の学習状況</h2>${progressCards}
+
           <button type="button" data-action="show-points" class="w-full mt-2 py-3 rounded-xl border border-slate-300 text-sm font-bold">授業の要点を見る</button>
         </section>
         <!-- 4. 選択中科目の各回一覧 -->
@@ -1477,6 +1498,7 @@
             <span class="text-xl font-bold text-rose-600">${weakQuestions.length}<span class="text-xs font-normal text-slate-500">問</span></span>
           </div>
 
+          ${renderWeakStats(state.history.selectedMix ? null : currentSubj.id)}
           ${
             weakQuestions.length > 0
               ? `
@@ -1772,6 +1794,7 @@
       } else if (action === 'remove-weak') {
         const qId = actionEl.dataset.qid;
         if (state.history.records[qId]) {
+          state.history.records[qId].everWeak = true;
           state.history.records[qId].weak = false;
           state.history.records[qId].weakLevel = 0;
           saveHistory();
