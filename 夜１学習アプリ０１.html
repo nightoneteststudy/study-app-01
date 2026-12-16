@@ -230,41 +230,6 @@
       </div>
     </div>
 
-    <!-- 履歴リセット選択モーダル（現在の科目 / 全科目） -->
-    <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center p-5">
-      <div class="w-full max-w-[390px] bg-white rounded-2xl p-5 shadow-2xl slide-up">
-        <h3 class="text-base font-bold text-navy-900">学習履歴のリセット</h3>
-        <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-          リセットする範囲を選択してください。解答履歴・正答率・要復習（弱点）リストが初期化されます。
-        </p>
-        <div class="mt-4 space-y-2.5">
-          <button
-            id="resetCurrentSubjectBtn"
-            type="button"
-            class="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition text-left flex items-center justify-between"
-          >
-            <span id="resetCurrentSubjectLabel">現在の科目の履歴をリセット</span>
-            <span>実行 →</span>
-          </button>
-          <button
-            id="resetAllSubjectsBtn"
-            type="button"
-            class="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition text-left flex items-center justify-between"
-          >
-            <span>全4科目の履歴をまとめてリセット</span>
-            <span>実行 →</span>
-          </button>
-          <button
-            id="cancelResetBtn"
-            type="button"
-            class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
-          >
-            キャンセル
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- トースト通知 -->
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-navy-900/95 text-white text-xs font-bold shadow-lg pointer-events-none whitespace-nowrap"></div>
   </div>
@@ -376,6 +341,7 @@
         sessions: {},
         records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
         activeSubjectId: 'nutrition', // 'nutrition' | 'public_health' | 'food_science_1' | 'food_science_2'
+        lessonBySubject: {},
         selectedLessonId: 'all', // 'all' または '01'〜'10'
         selectedShuffle: false,
         selectedMix: false,
@@ -391,7 +357,8 @@
         return {
           ...getDefaultHistory(),
           ...parsed,
-          records: parsed.records || {}, sessions: parsed.sessions || {}
+          records: parsed.records || {}, sessions: parsed.sessions || {},
+          lessonBySubject: parsed.lessonBySubject || {[parsed.activeSubjectId || "nutrition"]: parsed.selectedLessonId || "all"}
         };
       } catch (e) {
         return getDefaultHistory();
@@ -437,8 +404,6 @@
     const modalPointsSubjectBadge = document.getElementById('modalPointsSubjectBadge');
     const modalPointsTitle = document.getElementById('modalPointsTitle');
     const modalPointsBody = document.getElementById('modalPointsBody');
-    const resetModal = document.getElementById('resetModal');
-    const resetCurrentSubjectLabel = document.getElementById('resetCurrentSubjectLabel');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -543,7 +508,7 @@
 
     function updateNavAndBadges() {
       const currentSubj = getCurrentSubject();
-      const weakIds = getWeakQuestionIds(currentSubj.id);
+      const weakIds = getWeakQuestionIds(state.history.selectedMix ? null : currentSubj.id);
       if (weakIds.length > 0) {
         weakBadge.textContent = weakIds.length > 99 ? '99+' : String(weakIds.length);
         weakBadge.classList.remove('hidden');
@@ -563,7 +528,7 @@
         }
       });
 
-      headerSubjectBadge.textContent = `${currentSubj.name}（${currentSubj.rangeLabel}）`;
+      headerSubjectBadge.textContent = state.history.selectedMix ? "全科目ミックス" : `${currentSubj.name}（${currentSubj.rangeLabel}）`;
     }
 
     function escapeHtml(str) {
@@ -619,8 +584,10 @@
       allSubjectsMix = false, restart = false
     } = {}) {
       if (!allSubjectsMix) {
+        state.history.selectedMix = false;
         state.history.activeSubjectId = subjectId;
         state.history.selectedLessonId = lessonId;
+        state.history.lessonBySubject[subjectId] = lessonId;
         state.history.selectedMode = mode;
         saveHistory();
       }
@@ -775,9 +742,11 @@
     function renderHome() {
       const currentSubj = getCurrentSubject();
       const overallStats = getScopeStats(null);
-      const currentStats = getScopeStats(currentSubj.id);
+      const mix = !!state.history.selectedMix;
+      const scopeName = mix ? "全4科目" : currentSubj.name;
+      const currentStats = getScopeStats(mix ? null : currentSubj.id);
       const overallWeakIds = getWeakQuestionIds(null);
-      const currentWeakIds = getWeakQuestionIds(currentSubj.id);
+      const currentWeakIds = getWeakQuestionIds(mix ? null : currentSubj.id);
 
       const lessonOptionsHtml = currentSubj.lessons
         .map((l) => {
@@ -786,9 +755,10 @@
         })
         .join('');
 
-      const lessonCardsHtml = currentSubj.lessons
-        .map((l) => {
-          const ls = getLessonStats(currentSubj.id, l.id);
+      const lessonCardsHtml = (mix ? SUBJECTS_DATA : [currentSubj]).map(subj => `
+        ${mix ? `<h3 class="text-sm font-bold mt-3">${escapeHtml(subj.name)}</h3>` : ""}
+        ${subj.lessons.map((l) => {
+          const ls = getLessonStats(subj.id, l.id);
           const accText = ls.accuracy !== null ? `${ls.accuracy}%` : '未回答';
           return `
             <div class="bg-white rounded-2xl border border-warm-border p-3.5 shadow-xs">
@@ -822,7 +792,7 @@
                 <button
                   type="button"
                   data-action="open-lesson-points"
-                  data-subject-id="${currentSubj.id}"
+                  data-subject-id="${subj.id}"
                   data-lesson-id="${l.id}"
                   class="py-2 px-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition"
                 >
@@ -831,7 +801,7 @@
                 <button
                   type="button"
                   data-action="start-lesson"
-                  data-subject-id="${currentSubj.id}"
+                  data-subject-id="${subj.id}"
                   data-lesson-id="${l.id}"
                   data-mode="confirm"
                   class="py-2 px-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-[11px] font-bold text-white transition"
@@ -841,7 +811,7 @@
                 <button
                   type="button"
                   data-action="start-lesson"
-                  data-subject-id="${currentSubj.id}"
+                  data-subject-id="${subj.id}"
                   data-lesson-id="${l.id}"
                   data-mode="review"
                   class="py-2 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-[11px] font-bold text-white transition"
@@ -852,9 +822,8 @@
             </div>
           `;
         })
-        .join('');
-
-      const mix = !!state.history.selectedMix;
+        .join('')}</div>`).map(x => '<div>'+x).join('');
+      
       const mode = state.history.selectedMode;
       const subjectCardsHtml = SUBJECTS_DATA.map(subj => `
         <button type="button" data-action="select-subject" data-subject-id="${subj.id}" aria-pressed="${!mix && subj.id === currentSubj.id}" class="rounded-xl border py-2.5 text-sm font-bold ${!mix && subj.id === currentSubj.id ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-navy-900 border-slate-300'}">${escapeHtml(subj.name)}</button>`).join('');
@@ -882,9 +851,9 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold tracking-wider uppercase bg-teal-600/90 text-white px-2.5 py-0.5 rounded-full">
-                ${escapeHtml(currentSubj.name)}（${currentSubj.rangeLabel}）
+                ${escapeHtml(scopeName)}${mix ? "" : `（${currentSubj.rangeLabel}）`}
               </span>
-              <h2 class="text-base font-bold mt-1.5">${escapeHtml(currentSubj.name)} 学習ダッシュボード</h2>
+              <h2 class="text-base font-bold mt-1.5">${escapeHtml(scopeName)} 学習ダッシュボード</h2>
             </div>
             <span class="text-xs font-bold text-teal-200">${currentStats.progress}%</span>
           </div>
@@ -895,15 +864,15 @@
 
           <div class="grid grid-cols-3 gap-2 mt-3.5 text-center">
             <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
-              <div class="text-[10px] text-slate-300">科目正答率</div>
+              <div class="text-[10px] text-slate-300">正答率</div>
               <div class="text-base font-bold text-teal-300 mt-0.5">${currentStats.accuracy !== null ? `${currentStats.accuracy}%` : '—'}</div>
             </div>
             <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
-              <div class="text-[10px] text-slate-300">科目解答済</div>
+              <div class="text-[10px] text-slate-300">解答済</div>
               <div class="text-base font-bold text-white mt-0.5">${currentStats.answeredCount}<span class="text-xs font-normal text-slate-300">/${currentStats.totalQuestions}</span></div>
             </div>
             <div class="bg-white/10 rounded-2xl py-2.5 px-1.5">
-              <div class="text-[10px] text-slate-300">科目要復習</div>
+              <div class="text-[10px] text-slate-300">要復習</div>
               <div class="text-base font-bold text-rose-300 mt-0.5">${currentWeakIds.length}<span class="text-xs font-normal text-slate-300">問</span></div>
             </div>
           </div>
@@ -928,7 +897,7 @@
         <!-- 4. 選択中科目の各回一覧 -->
         <section>
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold text-slate-600 tracking-wide">${escapeHtml(currentSubj.name)} 各回一覧（${currentSubj.rangeLabel}）</h2>
+            <h2 class="text-xs font-bold text-slate-600 tracking-wide">${escapeHtml(scopeName)} 各回一覧${mix ? "" : `（${currentSubj.rangeLabel}）`}</h2>
           </div>
           <div class="space-y-2.5">
             ${lessonCardsHtml}
@@ -944,9 +913,15 @@
           <p class="text-[11px] text-slate-500 mt-1">保存した履歴は、このブラウザ内でのみ復元できます。</p>
         </section>
 
-        <button type="button" data-action="open-reset-modal" class="w-full text-xs text-rose-600 py-3">学習履歴をリセットする</button>
+        <section class="bg-white border border-slate-200 rounded-2xl p-3 mt-3 mb-3">
+          <h2 class="text-sm font-bold mb-2">学習履歴リセット</h2>
+          <p class="text-xs text-slate-600 mb-2">リセットする科目を選択してください。（複数選択可）</p>
+          <div class="grid grid-cols-2 gap-2 mb-3">${SUBJECTS_DATA.map(subj => `<label class="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="resetSubject" value="${escapeHtml(subj.id)}" class="w-5 h-5 accent-teal-600">${escapeHtml(subj.name)}</label>`).join('')}</div>
+          <button id="resetSelectedBtn" type="button" data-action="reset-selected" disabled class="w-full border border-rose-400 text-rose-700 rounded-xl py-3 text-sm font-bold disabled:opacity-40">学習履歴リセット</button>
+        </section>
       `;
-      document.getElementById('lessonSelect').addEventListener('change', e => {state.history.selectedLessonId=e.target.value; saveHistory();});
+      document.querySelectorAll('input[name="resetSubject"]').forEach(el => el.addEventListener('change', () => { document.getElementById('resetSelectedBtn').disabled = !document.querySelector('input[name="resetSubject"]:checked'); }));
+      document.getElementById('lessonSelect').addEventListener('change', e => {state.history.selectedLessonId=e.target.value; state.history.lessonBySubject[currentSubj.id]=e.target.value; saveHistory();});
       for (const id of ['confirmMode','reviewMode']) document.getElementById(id).addEventListener('change', () => {
         const c=document.getElementById('confirmMode').checked, r=document.getElementById('reviewMode').checked;
         state.history.selectedMode=c?(r?'both':'confirm'):(r?'review':'none'); saveHistory(); renderHome();
@@ -1340,7 +1315,7 @@
       const correct = state.sessionCorrect;
       const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
       const currentSubj = getCurrentSubject();
-      const subjectWeakIds = getWeakQuestionIds(currentSubj.id);
+      const subjectWeakIds = getWeakQuestionIds(state.history.selectedMix ? null : currentSubj.id);
 
       const wrongItemsHtml =
         state.sessionWrongIds.length > 0
@@ -1448,7 +1423,7 @@
                   <div class="bg-white rounded-2xl border border-warm-border p-3.5 shadow-xs">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                       <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
-                        ${q.lessonLabel}・${q.num}（${q.categoryLabel}）
+                        ${state.history.selectedMix ? escapeHtml(q.subjectName)+"・" : ""}${q.lessonLabel}・${q.num}（${q.categoryLabel}）
                       </span>
                       <span class="text-[11px] text-slate-500">解答${rec.attempts}回／正解${rec.correct}回</span>
                     </div>
@@ -1480,7 +1455,7 @@
               .join('')
           : `
             <div class="bg-white rounded-3xl border border-warm-border p-6 text-center">
-              <p class="text-sm font-bold text-navy-900">${escapeHtml(currentSubj.name)}の要復習問題はありません</p>
+              <p class="text-sm font-bold text-navy-900">${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}の要復習問題はありません</p>
               <p class="text-xs text-slate-500 mt-1">問題を解いて間違えた問題や「弱点に追加」した問題がここに表示されます。</p>
             </div>
           `;
@@ -1489,7 +1464,7 @@
         <section class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs mb-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${escapeHtml(currentSubj.name)}</span>
+              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}</span>
               <h2 class="text-base font-bold text-navy-900 mt-1">要復習（弱点）リスト</h2>
             </div>
             <span class="text-xl font-bold text-rose-600">${weakQuestions.length}<span class="text-xs font-normal text-slate-500">問</span></span>
@@ -1500,17 +1475,17 @@
               ? `
             <button
               type="button"
-              data-action="start-weak"
+              data-action="${state.history.selectedMix ? 'start-all-weak' : 'start-weak'}"
               class="mt-3.5 w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition"
             >
-              ${escapeHtml(currentSubj.name)}の弱点 ${weakQuestions.length} 問を集中演習
+              ${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}の弱点 ${weakQuestions.length} 問を集中演習
             </button>
           `
               : ''
           }
 
           ${
-            allWeakIds.length > 0
+            !state.history.selectedMix && allWeakIds.length > 0
               ? `
             <button
               type="button"
@@ -1533,7 +1508,8 @@
     // 要点一覧画面（選択中科目の各回要点を閲覧）
     function renderPointsView() {
       const currentSubj = getCurrentSubject();
-      const blocksHtml = currentSubj.lessons
+      const mix = !!state.history.selectedMix;
+      const blocksHtml = (mix ? SUBJECTS_DATA : [currentSubj]).map(subj => ` <div>${mix ? `<h3 class="font-bold mt-3">${escapeHtml(subj.name)}</h3>` : ""}${subj.lessons
         .map((l) => {
           const items = l.points
             .map(
@@ -1556,7 +1532,7 @@
                 <button
                   type="button"
                   data-action="start-lesson"
-                  data-subject-id="${currentSubj.id}"
+                  data-subject-id="${subj.id}"
                   data-lesson-id="${l.id}"
                   data-mode="both"
                   class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-bold transition shrink-0"
@@ -1570,13 +1546,13 @@
             </article>
           `;
         })
-        .join('');
+        .join('')}</div>`).join('');
 
       mainContent.innerHTML = `
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${escapeHtml(currentSubj.name)}（${currentSubj.rangeLabel}）</span>
-            <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${currentSubj.lessons.length}回）</h2>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${mix ? "全4科目" : escapeHtml(currentSubj.name)+"（"+currentSubj.rangeLabel+"）"}</span>
+            <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${mix ? SUBJECTS_DATA.reduce((n,s)=>n+s.lessons.length,0) : currentSubj.lessons.length}回）</h2>
           </div>
         </div>
         <div class="space-y-3">
@@ -1668,6 +1644,7 @@
       const subj = getSubjectById(subjectId);
       state.history.selectedMix = false;
       state.history.activeSubjectId = subj.id;
+      state.history.selectedLessonId = state.history.lessonBySubject[subj.id] || "all";
       // 選択中の回が対象科目の回一覧に存在しない場合は 'all' に戻す
       const existsInSubj = subj.lessons.some((l) => l.id === state.history.selectedLessonId);
       if (state.history.selectedLessonId !== 'all' && !existsInSubj) {
@@ -1703,12 +1680,12 @@
         headerBackBtn.classList.add('flex');
         renderResult();
       } else if (state.view === 'review') {
-        headerTitle.textContent = `${currentSubj.name} 要復習`;
+        headerTitle.textContent = `${state.history.selectedMix ? "全4科目" : currentSubj.name} 要復習`;
         headerBackBtn.classList.remove('hidden');
         headerBackBtn.classList.add('flex');
         renderReview();
       } else if (state.view === 'points') {
-        headerTitle.textContent = `${currentSubj.name} 要点集`;
+        headerTitle.textContent = `${state.history.selectedMix ? "全4科目" : currentSubj.name} 要点集`;
         headerBackBtn.classList.remove('hidden');
         headerBackBtn.classList.add('flex');
         renderPointsView();
@@ -1729,7 +1706,7 @@
       if (action === 'select-subject') {
         switchSubject(actionEl.dataset.subjectId);
       } else if (action === 'select-mix') {
-        state.history.selectedMix = true; saveHistory(); renderHome();
+        state.history.selectedMix = true; saveHistory(); render();
       } else if (action === 'start-selected') {
         startSelected();
       } else if (action === 'show-points') {
@@ -1812,10 +1789,16 @@
         saveSnapshot();
       } else if (action === 'restore-snapshot') {
         restoreSnapshot();
-      } else if (action === 'open-reset-modal') {
-        const curSubj = getCurrentSubject();
-        resetCurrentSubjectLabel.textContent = `「${curSubj.name}」の履歴をリセット`;
-        resetModal.classList.remove('hidden');
+      } else if (action === 'reset-selected') {
+        const ids = [...document.querySelectorAll('input[name="resetSubject"]:checked')].map(el => el.value);
+        const names = SUBJECTS_DATA.filter(subj => ids.includes(subj.id)).map(subj => subj.name);
+        if (!names.length || !confirm(names.join('、') + 'の学習履歴をリセットしますか？')) return;
+        const previous = state.history;
+        state.history = resetSelectedHistory(previous, ids);
+        if (!saveHistory()) { state.history = previous; showToast('履歴をリセットできませんでした'); return; }
+        state.activeQueue = []; state.sessionStartOptions = null;
+        showToast('選択した科目の履歴をリセットしました');
+        render();
       }
     });
 
@@ -1833,51 +1816,37 @@
     });
 
     document.getElementById('quickPointsBtn').addEventListener('click', () => {
-      openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
+      if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
     });
     document.getElementById('closePointsModalBtn').addEventListener('click', closePointsModal);
     pointsModal.addEventListener('click', (e) => {
       if (e.target === pointsModal) closePointsModal();
     });
 
-    document.getElementById('cancelResetBtn').addEventListener('click', () => {
-      resetModal.classList.add('hidden');
-    });
-    resetModal.addEventListener('click', (e) => {
-      if (e.target === resetModal) resetModal.classList.add('hidden');
-    });
-
-    // 現在の科目の履歴のみリセット
-    document.getElementById('resetCurrentSubjectBtn').addEventListener('click', () => {
-      const curSubj = getCurrentSubject();
-      const targetIds = new Set(
-        ALL_QUESTIONS.filter((q) => q.subjectId === curSubj.id).map((q) => q.id)
-      );
-      Object.keys(state.history.records).forEach((qId) => {
-        if (targetIds.has(qId)) {
-          delete state.history.records[qId];
+    function resetSelectedHistory(history, subjectIds) {
+      const next = JSON.parse(JSON.stringify(history));
+      const target = new Set(ALL_QUESTIONS.filter(q => subjectIds.includes(q.subjectId)).map(q => q.id));
+      for (const id of Object.keys(next.records)) if (target.has(id)) delete next.records[id];
+      for (const [key, session] of Object.entries(next.sessions)) {
+        if (!session.ids.some(id => target.has(id))) continue;
+        if (session.ids.every(id => target.has(id))) { delete next.sessions[key]; continue; }
+        const count = Math.min(session.ids.length, session.currentIndex + (session.lastJudge != null ? 1 : 0));
+        const answered = session.ids.slice(0, count).filter(id => !target.has(id));
+        const done = new Set(answered);
+        let remaining = session.ids.filter(id => !done.has(id));
+        if (!session.options.shuffle) {
+          const order = new Map(ALL_QUESTIONS.map((q,i) => [q.id,i]));
+          remaining.sort((a,b) => order.get(a)-order.get(b));
         }
-      });
-      for (const [key, session] of Object.entries(state.history.sessions)) {
-        if (session.ids.some(id => targetIds.has(id))) delete state.history.sessions[key];
+        session.ids = answered.concat(remaining);
+        session.currentIndex = answered.length;
+        session.sessionWrongIds = session.sessionWrongIds.filter(id => done.has(id));
+        session.sessionAnswered = answered.length;
+        session.sessionCorrect = answered.length - session.sessionWrongIds.length;
+        session.lastJudge = null; session.userAnswer = null; session.revealed = false;
       }
-      state.activeQueue = []; state.sessionStartOptions = null;
-      saveHistory();
-      resetModal.classList.add('hidden');
-      showToast(`${curSubj.name}の履歴をリセットしました`);
-      render();
-    });
-
-    // 全4科目の履歴をリセット
-    document.getElementById('resetAllSubjectsBtn').addEventListener('click', () => {
-      state.history.records = {};
-      state.history.sessions = {};
-      state.activeQueue = []; state.sessionStartOptions = null;
-      saveHistory();
-      resetModal.classList.add('hidden');
-      showToast('全4科目の履歴をリセットしました');
-      render();
-    });
+      return next;
+    }
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
