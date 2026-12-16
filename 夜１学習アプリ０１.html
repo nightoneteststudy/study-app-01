@@ -308,7 +308,7 @@
     function saveSnapshot() {
       if (readSnapshot() && !confirm('保存済みの学習履歴を上書きしますか？')) return;
       try {
-        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({version: 1, savedAt: new Date().toISOString(), records: state.history.records, sessions: state.history.sessions}));
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({version: 1, savedAt: new Date().toISOString(), records: state.history.records, sessions: state.history.sessions, exam: state.history.exam, examResults: state.history.examResults}));
       } catch (e) { showToast('学習履歴を保存できませんでした'); return; }
       render();
       showToast('学習履歴を保存しました');
@@ -320,11 +320,13 @@
       if (!confirm('現在の全科目の学習履歴を、保存した状態に戻しますか？')) return;
       const previous = state.history.records;
       const previousSessions = state.history.sessions;
+      const previousExam = state.history.exam, previousResults = state.history.examResults;
+      state.history.exam = snapshot.exam || null; state.history.examResults = snapshot.examResults || [];
       state.history.sessions = snapshot.sessions || {};
       state.history.records = snapshot.records;
       if (!saveHistory()) {
         state.history.records = previous;
-        state.history.sessions = previousSessions;
+        state.history.sessions = previousSessions; state.history.exam = previousExam; state.history.examResults = previousResults;
         showToast('学習履歴を復元できませんでした');
         return;
       }
@@ -338,7 +340,7 @@
 
     function getDefaultHistory() {
       return {
-        sessions: {},
+        sessions: {}, exam: null, examResults: [],
         records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
         activeSubjectId: 'nutrition', // 'nutrition' | 'public_health' | 'food_science_1' | 'food_science_2'
         lessonBySubject: {},
@@ -875,6 +877,7 @@
           <button type="button" data-action="start-selected" ${mode==='none'?'disabled':''} class="w-full rounded-xl bg-teal-600 text-white font-bold text-base py-3 disabled:opacity-40">テスト開始</button>
           ${mode==='none'?'<p class="text-xs text-rose-600 mt-1">問題の種類を1つ以上選択してください。</p>':''}
         </section>
+        <button data-action="exam-open" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 mb-3">${state.history.exam ? '模擬試験の続き・結果' : '模擬試験（タイムアタック）'}</button>
         <!-- 2. 全体サマリー＆選択中科目の進捗サマリー -->
         <section class="bg-navy-900 text-white rounded-3xl p-4 shadow-md mb-3.5">
           <div class="flex items-center justify-between gap-2">
@@ -1699,6 +1702,7 @@
       updateNavAndBadges();
       const currentSubj = getCurrentSubject();
 
+      if (state.view === 'exam') { renderExam(); return; }
       if (state.view === 'home') {
         headerTitle.textContent = `夜１学習アプリ`;
         headerBackBtn.classList.add('hidden');
@@ -1738,6 +1742,8 @@
       const action = actionEl.dataset.action;
       const sid = actionEl.dataset.subjectId || state.history.activeSubjectId;
 
+      if (action.startsWith('exam-')) { examAction(action); return; }
+      if(state.history.exam && !state.history.exam.result && action !== 'go-home'){state.view='exam';render();return;}
       if (action === 'select-subject') {
         switchSubject(actionEl.dataset.subjectId);
       } else if (action === 'select-mix') {
@@ -1845,14 +1851,14 @@
       mainContent.scrollTop = 0;
     });
 
-    document.getElementById('quickSubjectSwitchBtn').addEventListener('click', openSubjectModal);
+    document.getElementById('quickSubjectSwitchBtn').addEventListener('click', ()=>{if(state.history.exam && !state.history.exam.result){state.view='exam';render();}else openSubjectModal();});
     document.getElementById('closeSubjectModalBtn').addEventListener('click', closeSubjectModal);
     subjectModal.addEventListener('click', (e) => {
       if (e.target === subjectModal) closeSubjectModal();
     });
 
     document.getElementById('quickPointsBtn').addEventListener('click', () => {
-      if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
+      if(state.history.exam && !state.history.exam.result){state.view='exam';render();return;} if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
     });
     document.getElementById('closePointsModalBtn').addEventListener('click', closePointsModal);
     pointsModal.addEventListener('click', (e) => {
@@ -1861,6 +1867,8 @@
 
     function resetSelectedHistory(history, subjectIds) {
       const next = JSON.parse(JSON.stringify(history));
+      next.examResults = (next.examResults || []).filter(r => !r.subjectIds.some(id => subjectIds.includes(id)));
+      if (next.exam && next.exam.ids.some(id => ALL_QUESTIONS.some(q => q.id === id && subjectIds.includes(q.subjectId)))) next.exam = null;
       const target = new Set(ALL_QUESTIONS.filter(q => subjectIds.includes(q.subjectId)).map(q => q.id));
       for (const id of Object.keys(next.records)) if (target.has(id)) delete next.records[id];
       for (const [key, session] of Object.entries(next.sessions)) {
@@ -1886,7 +1894,7 @@
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const navTarget = btn.dataset.nav;
+        const navTarget = btn.dataset.nav; if(state.history.exam && !state.history.exam.result && navTarget !== 'home'){state.view='exam';render();return;}
         if (navTarget === 'home') {
           state.view = 'home';
         } else if (navTarget === 'quiz') {
@@ -1902,8 +1910,47 @@
       });
     });
 
+
+    const examQuestions = new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
+    const examPool = sid => ALL_QUESTIONS.filter(q=>q.category==='confirm' && (sid==='all'||q.subjectId===sid));
+    const examButton = (action,label) => `<button type="button" data-action="${action}" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 my-2">${label}</button>`;
+    const examTime = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    const examAnswered = e => e.ids.filter(id=>Array.isArray(e.answers[id])?e.answers[id].length>0:String(e.answers[id]??'').trim()!=='').length;
+    function examCorrect(q,a) {
+      if(q.type==='multi') return JSON.stringify((Array.isArray(a)?a:[]).slice().sort())===JSON.stringify((Array.isArray(q.answer)?q.answer:[q.answer]).slice().sort());
+      if(q.type==='fill') return String(a??'').normalize('NFKC').replace(/\s/g,'')===String(q.answer).normalize('NFKC').replace(/\s/g,'');
+      return a===q.answer;
+    }
+    function finishExam() {
+      const e=state.history.exam; if(!e||e.result)return;
+      const now=Date.now(); const old=JSON.stringify(state.history);
+      const results=e.ids.map(id=>({id,correct:examCorrect(examQuestions.get(id),e.answers[id])}));
+      e.result={correct:results.filter(r=>r.correct).length,total:e.ids.length,seconds:Math.max(0,Math.floor((Math.min(now,e.deadline)-e.started)/1000)),results,ended:Math.min(now,e.deadline),subjectIds:[...new Set(e.ids.map(id=>examQuestions.get(id).subjectId))],scope:e.scope};
+      for(const r of results){const prev=state.history.records[r.id]||{attempts:0,correct:0};const beforeWeak=weakLevel(prev), level=Math.max(0,beforeWeak+(r.correct?-1:1));state.history.records[r.id]={...prev,attempts:prev.attempts+1,correct:prev.correct+Number(r.correct),lastResult:r.correct?'correct':'wrong',weak:level>0,weakLevel:level,beforeWeak};}
+      state.history.examResults.push({...e.result,results:undefined});
+      if(!saveHistory()){state.history=JSON.parse(old);showToast('試験結果を保存できませんでした');return;}
+      updateNavAndBadges();if(state.view==='exam')renderExam();
+    }
+    function examTick(){const e=state.history.exam;if(!e||e.result)return;const remaining=Math.max(0,Math.ceil((e.deadline-Date.now())/1000));if(!remaining){finishExam();return;}const el=document.getElementById('examClock');if(el)el.textContent=examTime(remaining);}
+    function renderExam(){
+      headerTitle.textContent='模擬試験';headerBackBtn.classList.remove('hidden');headerBackBtn.classList.add('flex');
+      const e=state.history.exam;
+      if(!e){const sid=state.history.selectedMix?'all':state.history.activeSubjectId;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4 border"><h2 class="font-bold">模擬試験・タイムアタック</h2><p class="text-xs my-2">確認テストからランダム出題</p><label>科目<select id="examScope" class="w-full border rounded p-2">${[...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===sid?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><div class="grid grid-cols-2 gap-2 my-3"><label>出題数（問）<input id="examCount" type="number" min="1" max="${examPool(sid).length}" value="${Math.min(30,examPool(sid).length)}" class="w-full border rounded p-2"></label><label>制限時間（分）<input id="examMinutes" type="number" min="1" max="300" value="50" class="w-full border rounded p-2"></label></div><p id="examMax" class="text-xs">最大${examPool(sid).length}問</p>${examButton('exam-start','模擬試験開始')}</section>`;document.getElementById('examScope').onchange=ev=>{const n=examPool(ev.target.value).length;const c=document.getElementById('examCount');c.max=n;c.value=Math.min(Number(c.value)||30,n);document.getElementById('examMax').textContent=`最大${n}問`;};return;}
+      if(e.result){const r=e.result;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4"><h2 class="font-bold">試験結果</h2><p class="text-2xl font-bold my-2">${r.correct} / ${r.total}問（${Math.round(r.correct/r.total*100)}%）</p><p>所要時間 ${examTime(r.seconds)}</p>${examButton('exam-new','新しい模擬試験')}</section>`+r.results.map((a,i)=>{const q=examQuestions.get(a.id);return `<section class="bg-white rounded-xl p-3 my-2 border"><b>第${i+1}問 ${a.correct?'〇 正解':'× 不正解'}</b><p>${formatMultiline(q.prompt)}</p><p>あなたの解答：${escapeHtml(Array.isArray(e.answers[a.id])?e.answers[a.id].join('・'):e.answers[a.id]||'未解答')}</p><p>正解：${escapeHtml(getCorrectAnswerLabel(q))}</p><p class="text-sm">${formatMultiline(q.explanation||'')}</p></section>`;}).join('');return;}
+      mainContent.innerHTML=`<div class="sticky top-0 z-10 bg-white border rounded-xl p-2 shadow"><div class="flex justify-between font-bold"><span id="examProgress">解答済み ${examAnswered(e)} / ${e.ids.length}問</span><span class="text-rose-700">残り <span id="examClock">${examTime(Math.max(0,Math.ceil((e.deadline-Date.now())/1000)))}</span></span></div>${examButton('exam-finish','テスト完了')}</div>`+e.ids.map((id,i)=>{const q=examQuestions.get(id), a=e.answers[id];const opts=q.type==='ox'?[{key:'〇',text:'〇'},{key:'×',text:'×'}]:q.options||[];return `<section class="bg-white border rounded-xl p-3 my-2"><b>第${i+1}問</b><p class="my-2">${formatMultiline(q.prompt)}</p>${q.type==='fill'?`<input data-exam-id="${id}" type="text" class="w-full border rounded p-2" value="${escapeHtml(a||'')}" placeholder="解答を入力">`:opts.map(o=>`<label class="flex gap-2 items-start py-2"><input data-exam-id="${id}" name="exam-${id}" type="${q.type==='multi'?'checkbox':'radio'}" value="${escapeHtml(o.key)}" ${ (Array.isArray(a)?a.includes(o.key):a===o.key)?'checked':''} class="mt-1 w-5 h-5 shrink-0"><span>${formatMultiline(o.text)}</span></label>`).join('')}</section>`;}).join('')+examButton('exam-finish','テスト完了');
+    }
+    function examAction(action){
+      if(action==='exam-open'){state.view='exam';render();mainContent.scrollTop=0;examTick();}
+      if(action==='exam-start'){const scope=document.getElementById('examScope').value,n=Number(document.getElementById('examCount').value),m=Number(document.getElementById('examMinutes').value),pool=examPool(scope);if(!Number.isInteger(n)||n<1||n>pool.length||!Number.isInteger(m)||m<1||m>300){showToast('出題数・制限時間を確認してください');return;}const started=Date.now();state.history.exam={scope,ids:shuffleArray(pool.slice()).slice(0,n).map(q=>q.id),answers:{},started,deadline:started+m*60000};if(!saveHistory()){state.history.exam=null;showToast('試験を保存できませんでした');return;}renderExam();mainContent.scrollTop=0;}
+      if(action==='exam-finish'){const e=state.history.exam;if(!e||e.result)return;const left=e.ids.length-examAnswered(e);if(confirm(`テストを終了して採点しますか？${left?'\n未解答 '+left+'問は不正解になります。':''}`)){finishExam();mainContent.scrollTop=0;}else examTick();}
+      if(action==='exam-new'){state.history.exam=null;saveHistory();renderExam();mainContent.scrollTop=0;}
+    }
+    mainContent.addEventListener('input',ev=>{const el=ev.target,id=el.dataset.examId,e=state.history.exam;if(!id||!e||e.result)return;if(Date.now()>=e.deadline){finishExam();return;}if(el.type==='checkbox'){e.answers[id]=Array.from(mainContent.querySelectorAll(`input[name="exam-${id}"]:checked`)).map(x=>x.value);}else e.answers[id]=el.value;if(!saveHistory())showToast('解答を保存できませんでした');const p=document.getElementById('examProgress');if(p)p.textContent=`解答済み ${examAnswered(e)} / ${e.ids.length}問`;});
+    setInterval(examTick,500);document.addEventListener('visibilitychange',examTick);
+
     // 初期描画
-    render();
+    if(state.history.exam && !state.history.exam.result) state.view="exam";
+    render(); examTick();
   </script>
 </body>
 </html>
