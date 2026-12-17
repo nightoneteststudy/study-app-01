@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>4科目対応 1問1答学習アプリ（栄養学・公衆衛生・食品学１・食品学２）</title>
+  <title>夜１学習アプリ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,6 +37,7 @@
     };
   </script>
   <style>
+    #app[hidden], #dataLoading[hidden], #dataRetry[hidden] { display: none !important; }
     /* スマホ片手操作・セーフエリア・スクロール最適化 */
     * {
       -webkit-tap-highlight-color: transparent;
@@ -123,7 +124,12 @@
   </style>
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <section id="dataLoading" role="status" style="max-width:480px;margin:24px auto;padding:20px;box-sizing:border-box;background:white;border-radius:16px;">
+    <h1 id="dataLoadingTitle" style="font-weight:bold;font-size:18px;">科目データを読み込み中</h1>
+    <p id="dataLoadingMessage" style="font-size:14px;margin-top:12px;">少しお待ちください。</p>
+    <button id="dataRetry" type="button" hidden style="padding:12px 20px;margin-top:16px;background:#0f766e;color:white;border-radius:10px;">再読み込み</button>
+  </section>
+  <div id="app" class="app-shell" hidden>
     <!-- ヘッダー -->
     <header class="sticky top-0 z-20 bg-navy-900 text-white px-3.5 py-2.5 shadow-md">
       <div class="flex items-center justify-between gap-2">
@@ -141,9 +147,9 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="inline-block w-2 h-2 rounded-full bg-teal-400 shrink-0"></span>
-              <span id="headerSubjectBadge" class="text-[11px] font-bold tracking-wide text-teal-200 truncate">栄養学（第01回〜第09回）</span>
+              <span id="headerSubjectBadge" class="text-[11px] font-bold tracking-wide text-teal-200 truncate">学習アプリ</span>
             </div>
-            <h1 id="headerTitle" class="text-[15px] font-bold truncate">4科目 1問1答マスター</h1>
+            <h1 id="headerTitle" class="text-[15px] font-bold truncate">夜１学習アプリ</h1>
           </div>
         </div>
 
@@ -288,7 +294,7 @@
               <p><strong>確認問題：</strong>授業のPDFの問題。実際の試験対策に。</p>
               <p><strong>復習問題：</strong>確認問題をもとにした穴埋めなどの問題。知識の定着に。両方選択することもできます。</p>
               <p><strong>順番通り／ランダム：</strong>元の順番／順不同で出題。途中で切り替えた場合は、未解答の問題の順番が変わります。</p>
-              <p><strong>全科目ミックス：</strong>全4科目・全授業回をまとめて学習します。</p>
+              <p><strong>全科目ミックス：</strong>登録されている全科目・全授業回をまとめて学習します。</p>
             </div>
           </details>
           <details class="study-help-topic" data-help-section="quiz">
@@ -341,9 +347,9 @@
           <details class="study-help-topic" data-help-section="history">
             <summary>学習履歴の保存・復元・リセット</summary>
             <div class="study-help-content">
-              <p>学習履歴は解答時に自動で記録されます。手動の保存・復元は、現在の全4科目の履歴を退避しておくための機能です。</p>
-              <p><strong>保存：</strong>全4科目の現在の履歴を保存します。すでに保存されている場合は上書きです。</p>
-              <p><strong>復元：</strong>全4科目の履歴を最後に保存した時点の状態に戻します。保存後の進捗は置き換わります。</p>
+              <p>学習履歴は解答時に自動で記録されます。手動の保存・復元は、現在の全科目の履歴を退避しておくための機能です。</p>
+              <p><strong>保存：</strong>全科目の現在の履歴を保存します。すでに保存されている場合は上書きです。</p>
+              <p><strong>復元：</strong>全科目の履歴を最後に保存した時点の状態に戻します。保存後の進捗は置き換わります。</p>
               <p><strong>リセット：</strong>やり直したい科目にチェックし、リセットを押します。選択した科目の学習履歴が初期化され、該当科目を含む模試の記録も削除されます。</p>
               <p class="study-help-warning">保存・復元は同じブラウザ内だけで使えます。別の端末やブラウザ（LINEとChromeなど）には引き継げません。ブラウザのデータを消すと保存分も失われることがあります。</p>
             </div>
@@ -356,25 +362,13 @@
     <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-navy-900/95 text-white text-xs font-bold shadow-lg pointer-events-none whitespace-nowrap"></div>
   </div>
 
-  <script src="./data/nutrition.js"></script>
-  <script src="./data/public_health.js"></script>
-  <script src="./data/food_science_1.js"></script>
-  <script src="./data/food_science_2.js"></script>
+  <script src="./data/subjects.js"></script>
   <script>
-    /**
-     * 全4科目・全39回分データ定義
-     * 1. 栄養学（第01回〜第09回）
-     * 2. 公衆衛生（第01回〜第10回）
-     * 3. 食品学１（第01回〜第10回）
-     * 4. 食品学２（第01回〜第10回）
-     */
-    // 科目別データファイル（./data/nutrition.js 等）から SUBJECTS_DATA を構成
-    const SUBJECTS_DATA = [
-      window.NUTRITION_DATA,
-      window.PUBLIC_HEALTH_DATA,
-      window.FOOD_SCIENCE_1_DATA,
-      window.FOOD_SCIENCE_2_DATA
-    ].filter((subj) => subj && Array.isArray(subj.lessons));
+  // 全登録科目の読込・検証が完了するまで履歴を操作しない。
+  async function bootStudyApp() {
+    const {subjects:SUBJECTS_DATA, fillChoices:examFillChoices} = await loadRegisteredSubjects();
+    const ALL_SUBJECTS_LABEL = `全${SUBJECTS_DATA.length}科目`;
+    const DEFAULT_SUBJECT_ID = SUBJECTS_DATA[0].id;
 
     // 全問題フラット配列を生成
     const ALL_QUESTIONS = [];
@@ -464,9 +458,9 @@
       return {
         sessions: {}, exam: null, examResults: [],
         records: {}, // [questionId]: { attempts, correct, lastResult: 'correct' | 'wrong', weak: boolean }
-        activeSubjectId: 'nutrition', // 'nutrition' | 'public_health' | 'food_science_1' | 'food_science_2'
+        activeSubjectId: DEFAULT_SUBJECT_ID, // 科目一覧の先頭
         lessonBySubject: {},
-        selectedLessonId: 'all', // 'all' または '01'〜'10'
+        selectedLessonId: 'all', // 'all' または科目データの授業回ID
         selectedShuffle: false,
         selectedMix: false,
         selectedMode: 'both' // 'confirm' | 'review' | 'both'
@@ -482,11 +476,20 @@
           ...getDefaultHistory(),
           ...parsed,
           records: parsed.records || {}, sessions: parsed.sessions || {},
-          lessonBySubject: parsed.lessonBySubject || {[parsed.activeSubjectId || "nutrition"]: parsed.selectedLessonId || "all"}
+          lessonBySubject: parsed.lessonBySubject || {[parsed.activeSubjectId || DEFAULT_SUBJECT_ID]: parsed.selectedLessonId || "all"}
         };
       } catch (e) {
         return getDefaultHistory();
       }
+    }
+
+    function normalizeSubjectSelection(history) {
+      const subj = SUBJECTS_DATA.find(s=>s.id===history.activeSubjectId) || SUBJECTS_DATA[0];
+      history.activeSubjectId = subj.id;
+      const lesson = history.lessonBySubject[subj.id] || history.selectedLessonId;
+      history.selectedLessonId = subj.lessons.some(l=>l.id===lesson) ? lesson : 'all';
+      history.lessonBySubject[subj.id] = history.selectedLessonId;
+      return history;
     }
 
     function saveHistory() {
@@ -500,7 +503,7 @@
 
     const state = {
       view: 'home', // 'home' | 'quiz' | 'review' | 'points' | 'result'
-      history: loadHistory(),
+      history: normalizeSubjectSelection(loadHistory()),
       activeQueue: [],
       currentIndex: 0,
       userAnswer: null, // 単一選択/〇×: string, 複数選択: string[]
@@ -512,9 +515,14 @@
       isWeakSession: false,
       isAllSubjectsMixSession: false,
       sessionStartOptions: null,
-      pointsSubjectId: 'nutrition',
-      pointsLessonId: '01'
+      pointsSubjectId: DEFAULT_SUBJECT_ID,
+      pointsLessonId: SUBJECTS_DATA[0].lessons[0].id
     };
+
+    // 読込対象から途中の模試データが欠落したときは、保存せずに停止。
+    if (state.history.exam && (!Array.isArray(state.history.exam.ids) || state.history.exam.ids.some(id=>!QUESTION_IDS.has(id)))) {
+      throw new Error('途中の模擬試験の問題データが見つかりません。科目一覧とデータを確認してください。');
+    }
 
     // DOM参照
     const mainContent = document.getElementById('mainContent');
@@ -733,6 +741,13 @@
       if (saved && !restart) {
         let queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
         if (queue.every(Boolean) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
+          if (!onlyWeak && !Array.isArray(specificIds)) {
+            const oldIds = new Set(saved.ids);
+            const scope = allSubjectsMix ? ALL_QUESTIONS.filter(q=>mode==='both'||q.category===mode) : getFilteredQuestions(subjectId,lessonId,mode);
+            const additions = scope.filter(q=>!oldIds.has(q.id));
+            // 既存の演習順・途中回答は維持し、新問だけ末尾に追加。
+            if (additions.length) queue = queue.concat(shuffle ? shuffleArray(additions) : additions);
+          }
           Object.assign(state, saved, {activeQueue: queue, sessionStartOptions: options, isWeakSession: !!onlyWeak, isAllSubjectsMixSession: !!allSubjectsMix, view: 'quiz'});
           if (state.lastJudge !== null) {
             if (state.currentIndex + 1 >= queue.length) {
@@ -896,7 +911,7 @@
       const currentSubj = getCurrentSubject();
       const overallStats = getScopeStats(null);
       const mix = !!state.history.selectedMix;
-      const scopeName = mix ? "全4科目" : currentSubj.name;
+      const scopeName = mix ? ALL_SUBJECTS_LABEL : currentSubj.name;
       const currentStats = getScopeStats(mix ? null : currentSubj.id);
       const overallWeakIds = getWeakQuestionIds(null);
       const currentWeakIds = getWeakQuestionIds(mix ? null : currentSubj.id);
@@ -1032,10 +1047,10 @@
             </div>
           </div>
 
-          <!-- 全4科目ミックス／全体サマリーバー -->
+          <!-- 全科目ミックス／全体サマリーバー -->
           <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
             <div class="text-[11px] text-slate-200 leading-tight">
-              <span class="font-bold text-white">全4科目合計：</span>
+              <span class="font-bold text-white">${ALL_SUBJECTS_LABEL}合計：</span>
               解答 ${overallStats.answeredCount}/${overallStats.totalQuestions}問
               ${overallStats.accuracy !== null ? `・正答率 ${overallStats.accuracy}%` : ''}
               ・弱点 ${overallWeakIds.length}問
@@ -1064,7 +1079,7 @@
           </div>
         </section>
         <section class="bg-white border border-slate-200 rounded-2xl p-3 mb-3.5">
-          <div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm font-bold text-navy-900">学習履歴の保存・復元（全4科目）</h2><button type="button" class="study-help-link" data-help-topic="history" aria-label="履歴の保存・復元の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
+          <div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm font-bold text-navy-900">学習履歴の保存・復元（${ALL_SUBJECTS_LABEL}）</h2><button type="button" class="study-help-link" data-help-topic="history" aria-label="履歴の保存・復元の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" data-action="save-snapshot" class="bg-navy-900 text-white rounded-xl py-3 px-2 text-xs font-bold">学習履歴を保存する</button>
             <button type="button" data-action="restore-snapshot" ${snapshot ? '' : 'disabled'} class="border border-slate-300 rounded-xl py-3 px-2 text-xs font-bold text-navy-900 disabled:opacity-40">学習履歴を復元する</button>
@@ -1323,7 +1338,7 @@
         <div class="mb-3">
           <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
             <span class="font-bold text-navy-900">
-              ${state.isAllSubjectsMixSession ? '4科目ミックス' : escapeHtml(q.subjectName)} ${q.lessonLabel}・${q.num}
+              ${state.isAllSubjectsMixSession ? '全科目ミックス' : escapeHtml(q.subjectName)} ${q.lessonLabel}・${q.num}
             </span>
             <span>第 ${state.currentIndex + 1} / ${total} 問（${pct}%）</span>
           </div>
@@ -1565,7 +1580,7 @@
       `;
     }
 
-    // 要復習（弱点）管理画面（科目別表示＋4科目全体表示切替）
+    // 要復習（弱点）管理画面（科目別表示＋全科目表示切替）
     function renderReview() {
       const currentSubj = getCurrentSubject();
       const subjectWeakIds = getWeakQuestionIds(state.history.selectedMix ? null : currentSubj.id);
@@ -1615,7 +1630,7 @@
               .join('')
           : `
             <div class="bg-white rounded-3xl border border-warm-border p-6 text-center">
-              <p class="text-sm font-bold text-navy-900">${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}の要復習問題はありません</p>
+              <p class="text-sm font-bold text-navy-900">${state.history.selectedMix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)}の要復習問題はありません</p>
               <p class="text-xs text-slate-500 mt-1">問題を解いて間違えた問題や「弱点に追加」した問題がここに表示されます。</p>
             </div>
           `;
@@ -1624,7 +1639,7 @@
         <section class="bg-white rounded-3xl border border-warm-border p-4 shadow-xs mb-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}</span>
+              <span class="text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${state.history.selectedMix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)}</span>
               <h2 class="text-base font-bold text-navy-900 mt-1">要復習（弱点）リスト</h2>
             </div>
             <span class="text-xl font-bold text-rose-600">${weakQuestions.length}<span class="text-xs font-normal text-slate-500">問</span></span>
@@ -1639,7 +1654,7 @@
               data-action="${state.history.selectedMix ? 'start-all-weak' : 'start-weak'}"
               class="mt-3.5 w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition"
             >
-              ${state.history.selectedMix ? "全4科目" : escapeHtml(currentSubj.name)}の弱点 ${weakQuestions.length} 問を集中演習
+              ${state.history.selectedMix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)}の弱点 ${weakQuestions.length} 問を集中演習
             </button>
           `
               : ''
@@ -1653,7 +1668,7 @@
               data-action="start-all-weak"
               class="mt-2 w-full py-2.5 rounded-2xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
             >
-              全4科目の弱点まとめて演習（全${allWeakIds.length}問）
+              ${ALL_SUBJECTS_LABEL}の弱点まとめて演習（全${allWeakIds.length}問）
             </button>
           `
               : ''
@@ -1712,7 +1727,7 @@
       mainContent.innerHTML = `
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${mix ? "全4科目" : escapeHtml(currentSubj.name)+"（"+currentSubj.rangeLabel+"）"}</span>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${mix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)+"（"+currentSubj.rangeLabel+"）"}</span>
             <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${mix ? SUBJECTS_DATA.reduce((n,s)=>n+s.lessons.length,0) : currentSubj.lessons.length}回）</h2>
           </div>
         </div>
@@ -1834,7 +1849,7 @@
         headerBackBtn.classList.remove('flex');
         renderHome();
       } else if (state.view === 'quiz') {
-        headerTitle.textContent = state.isAllSubjectsMixSession ? '4科目ミックス演習' : `${currentSubj.name} 演習中`;
+        headerTitle.textContent = state.isAllSubjectsMixSession ? '全科目ミックス演習' : `${currentSubj.name} 演習中`;
         headerBackBtn.classList.remove('hidden');
         headerBackBtn.classList.add('flex');
         renderQuiz();
@@ -1844,12 +1859,12 @@
         headerBackBtn.classList.add('flex');
         renderResult();
       } else if (state.view === 'review') {
-        headerTitle.textContent = `${state.history.selectedMix ? "全4科目" : currentSubj.name} 要復習`;
+        headerTitle.textContent = `${state.history.selectedMix ? ALL_SUBJECTS_LABEL : currentSubj.name} 要復習`;
         headerBackBtn.classList.remove('hidden');
         headerBackBtn.classList.add('flex');
         renderReview();
       } else if (state.view === 'points') {
-        headerTitle.textContent = `${state.history.selectedMix ? "全4科目" : currentSubj.name} 要点集`;
+        headerTitle.textContent = `${state.history.selectedMix ? ALL_SUBJECTS_LABEL : currentSubj.name} 要点集`;
         headerBackBtn.classList.remove('hidden');
         headerBackBtn.classList.add('flex');
         renderPointsView();
@@ -1983,7 +1998,7 @@
     });
 
     document.getElementById('quickPointsBtn').addEventListener('click', () => {
-      if(state.history.exam && !state.history.exam.result){state.view='exam';render();return;} if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : '01');
+      if(state.history.exam && !state.history.exam.result){state.view='exam';render();return;} if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : getCurrentSubject().lessons[0].id);
     });
     document.getElementById('closePointsModalBtn').addEventListener('click', closePointsModal);
     pointsModal.addEventListener('click', (e) => {
@@ -2040,13 +2055,7 @@
     const examPool = sid => ALL_QUESTIONS.filter(q=>q.category==='confirm' && (sid==='all'||q.subjectId===sid));
     const examButton = (action,label) => `<button type="button" data-action="${action}" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 my-2">${label}</button>`;
     const examTime = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
-    const examFillChoices = {
-      'nutrition-01-confirm-0': [['栄養素','消化酵素','ホルモン','代謝産物']],
-      'nutrition-01-confirm-1': [['炭水化物、たんぱく質、脂質、ビタミン、ミネラル','炭水化物、たんぱく質、脂質、水、食物繊維','炭水化物、脂質、ビタミン、水、ミネラル','たんぱく質、脂質、ビタミン、ミネラル、食物繊維']],
-      'nutrition-01-confirm-10': [['グルコース（ぶどう糖）、フルクトース（果糖）、ガラクトース','グルコース（ぶどう糖）、スクロース、マルトース','フルクトース（果糖）、ラクトース、スクロース','ガラクトース、デンプン、グリコーゲン']],
-      'nutrition-02-confirm-3': [['グリコーゲン','セルロース','スクロース','マルトース']],
-      'food_science_1-03-confirm-4': [['玄米','白米','もち米','精白麦'],['白米','玄米','もち米','精白麦'],['ビタミンB1','ビタミンC','ビタミンA','ビタミンD'],['ビタミンC','ビタミンB1','ビタミンA','ビタミンD']]
-    };
+
     function examFillOptions(q,e){
       const groups=examFillChoices[q.id];
       if(!groups) return '<p>選択肢が未設定です。</p>';
@@ -2173,6 +2182,83 @@
     migrateExam();
     if(state.history.exam && !state.history.exam.result) state.view="exam";
     render(); examTick();
+    document.getElementById('app').hidden = false;
+    document.getElementById('dataLoading').hidden = true;
+  }
+
+  function loadSubjectScript(entry) {
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      let timer;
+      const fail=()=>{clearTimeout(timer);script.remove();reject(new Error(entry.file+' を読み込めませんでした。'));};
+      script.src='./data/'+entry.file;
+      script.onload=()=>{clearTimeout(timer);resolve(window[entry.global]);};
+      script.onerror=fail;
+      timer=setTimeout(fail,15000);
+      document.head.appendChild(script);
+    });
+  }
+  async function loadRegisteredSubjects() {
+    const entries=window.STUDY_SUBJECTS;
+    const req=(ok,msg)=>{if(!ok)throw new Error(msg);};
+    const nonempty=x=>typeof x==='string' && !!x.trim();
+    const safeId=x=>typeof x==='string' && /^[a-zA-Z0-9_-]+$/.test(x) && !['__proto__','constructor','prototype','all','all-records'].includes(x);
+    const unique=xs=>new Set(xs).size===xs.length;
+    req(Array.isArray(entries)&&entries.length>0,'data/subjects.js の科目一覧が見つかりません。');
+    req(entries.every(e=>e && safeId(e.id) && typeof e.file==='string' && /^[a-zA-Z0-9_-]+\.js$/.test(e.file) && e.file!=='subjects.js' && typeof e.global==='string' && /^[A-Z][A-Z0-9_]*_DATA$/.test(e.global)),'科目一覧の記述に誤りがあります。');
+    req(['id','file','global'].every(k=>unique(entries.map(e=>e[k]))),'科目一覧に重複があります。');
+    const data=await Promise.all(entries.map(loadSubjectScript));
+    const ids=new Set(), fillChoices=Object.create(null);
+    const normalize=a=>String(a).normalize('NFKC').replace(/\s/g,'');
+    const colors=['bg-rose-600','bg-sky-600','bg-emerald-600','bg-amber-600','bg-teal-600','bg-violet-600','bg-indigo-600','bg-slate-600'];
+    for(let i=0;i<data.length;i++){
+      const s=data[i],e=entries[i];
+      req(s && s.id===e.id && nonempty(s.name) && nonempty(s.rangeLabel) && Array.isArray(s.lessons) && s.lessons.length>0,e.file+' の科目データが不正です。');
+      if(!colors.includes(s.accentClass)) s.accentClass='bg-teal-600';
+      const lessons=new Set(), subjectFills=new Set();
+      for(const l of s.lessons){
+        req(l && safeId(l.id) && !lessons.has(l.id) && nonempty(l.label) && nonempty(l.title) && Array.isArray(l.points) && l.points.every(nonempty) && Array.isArray(l.confirmQuestions) && l.confirmQuestions.length>0 && Array.isArray(l.reviewQuestions) && l.confirmQuestions.length===l.reviewQuestions.length,s.name+' の授業回データが不正です。');
+        lessons.add(l.id);
+        const confirmIds=new Set(l.confirmQuestions.map(q=>q?.id));
+        req(l.reviewQuestions.every(q=>q && q.type==='choice' && confirmIds.has(q.sourceQuestionId)) && unique(l.reviewQuestions.map(q=>q.sourceQuestionId)),s.name+' '+l.label+' の確認問題と復習問題の対応関係が不正です。');
+        for(const [cat,questions] of [['confirm',l.confirmQuestions],['review',l.reviewQuestions]]){
+          for(const q of questions){
+            req(q && safeId(q.id) && q.id.startsWith(s.id+'-'+l.id+'-'+cat+'-') && !ids.has(q.id) && nonempty(q.prompt) && nonempty(q.num) && typeof q.explanation==='string',s.name+' '+l.label+' の問題IDまたは本文が不正です。');
+            ids.add(q.id);
+            req(['choice','multi','fill','ox'].includes(q.type),q.id+' の問題形式が不正です。');
+            if(q.type==='choice'||q.type==='multi'){
+              const a=q.answer,opts=q.options;
+              req(Array.isArray(opts) && opts.length>0 && opts.every(o=>o && nonempty(o.key) && nonempty(o.text)) && unique(opts.map(o=>o.key)) && (q.type==='multi'?Array.isArray(a)&&a.length>0&&unique(a)&&a.every(k=>opts.some(o=>o.key===k)):opts.some(o=>o.key===a)),q.id+' の選択肢・正解が不正です。');
+            }else if(q.type==='ox'){
+              req(['〇','×'].includes(q.answer),q.id+' の正解が不正です。');
+            }else if(cat==='confirm'){
+              const g=q.examFillChoices || (e.examFillChoices||{})[q.id];
+              req(nonempty(q.answer)&&Array.isArray(g)&&g.length>0&&g.every(a=>Array.isArray(a)&&a.length>0&&a.every(nonempty)&&unique(a)),q.id+' の模擬試験用選択肢が未設定・不正です。');
+              // 各空欄の選択肢から正解を組み立てられるか検証（元の採点方式と同じ正規化）。
+              const correct=normalize(q.answer);
+              let prefixes=new Set(['']);
+              for(const group of g){
+                prefixes=new Set([...prefixes].flatMap(p=>group.map(a=>p+(p?'、':'')+normalize(a))).filter(p=>correct.startsWith(p)));
+              }
+              req(prefixes.has(correct),q.id+' の模擬試験用選択肢に正解がありません。');
+              fillChoices[q.id]=g;subjectFills.add(q.id);
+            }
+          }
+        }
+      }
+      req(Object.keys(e.examFillChoices||{}).every(id=>subjectFills.has(id)),s.name+' の模擬試験用選択肢に不明な問題IDがあります。');
+    }
+    return {subjects:data,fillChoices};
+  }
+  document.getElementById('dataRetry').addEventListener('click',()=>location.reload());
+  bootStudyApp().catch(err=>{
+    console.error(err);
+    document.getElementById('dataLoadingTitle').textContent='科目データを読み込めませんでした';
+    document.getElementById('dataLoadingMessage').textContent=err.message+' 通信状況やアップロード内容をご確認のうえ、再読み込みしてください。';
+    document.getElementById('dataRetry').hidden=false;
+    document.getElementById('dataLoading').hidden=false;
+    document.getElementById('app').hidden=true;
+  });
   </script>
 </body>
 </html>
