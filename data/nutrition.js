@@ -28,7 +28,7 @@ window.NUTRITION_DATA = {
           "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
           "prompt": "食物に含まれる成分のうち、身体に取り入れられて、生理的機能に役立つものを何というか。(漢字で記入してください)",
           "answer": "栄養素",
-          "explanation": "食物に含まれる成分のうち、生理的機能に役立つものが栄養素です。",
+          "explanation": "",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -45,7 +45,7 @@ window.NUTRITION_DATA = {
           "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
           "prompt": "五大栄養素を全て書いてください。 (順不同)(この問題は記述式のため、自動採点されません。)",
           "answer": "炭水化物、たんぱく質、脂質、ビタミン、ミネラル",
-          "explanation": "五大栄養素は炭水化物（糖質・食物繊維）、たんぱく質、脂質、ビタミン、ミネラル（無機質）です。",
+          "explanation": "炭水化物、脂質、タンパク質、ビタミン、ミネラル",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -72,7 +72,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "栄養素には体内に貯蔵されるものがあります。",
+          "explanation": "",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -99,7 +99,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "ビタミンは微量で体の機能を調節する働きを持ちます。",
+          "explanation": "",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -126,7 +126,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "カルシウムやリンなどの無機質（ミネラル）は骨や歯の重要な構成成分です。",
+          "explanation": "",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -153,7 +153,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "人体を構成する主要4元素は、酸素（O）、炭素（C）、水素（H）、窒素（N）です。",
+          "explanation": "",
           "sourceSession": "1-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -180,7 +180,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "体内の成分は代謝（合成と分解）によって絶えず入れ替わっています。",
+          "explanation": "",
           "sourceSession": "1-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -207,7 +207,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "食事と人体では含まれる栄養素や水分の割合は異なります。",
+          "explanation": "",
           "sourceSession": "1-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -234,7 +234,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "人体に含まれる無機質（ミネラル）の割合は糖質よりも多くなります。",
+          "explanation": "",
           "sourceSession": "1-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -261,7 +261,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "糖質は主にエネルギー源としての役割を持ち、体組織の構成には主にたんぱく質や脂質・ミネラルなどが関わります。",
+          "explanation": "",
           "sourceSession": "1-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -278,7 +278,7 @@ window.NUTRITION_DATA = {
           "lessonTitle": "栄養素と人体の構成成分（第1回目-1・第1回目-2）",
           "prompt": "代表的な単糖類を3つ答えてください",
           "answer": "グルコース（ぶどう糖）、フルクトース（果糖）、ガラクトース",
-          "explanation": "代表的な単糖類はグルコース（ぶどう糖）、フルクトース（果糖）、ガラクトースです。",
+          "explanation": "グルコース、フルクトース、ガラクトース",
           "sourceSession": "1-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -715,7 +715,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "アミロペクチンは枝分かれ構造（分枝構造）を持つ多糖です。ぶどう糖が直鎖状に結合しているのはアミロースです。",
+          "explanation": "",
           "sourceSession": "2-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -742,7 +742,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "でんぷんは多数のグルコース（ぶどう糖）が結合した多糖類です。",
+          "explanation": "",
           "sourceSession": "2-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -769,7 +769,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "食物繊維はヒトの消化酵素で分解されにくく、エネルギー源としてはほとんど利用されません。",
+          "explanation": "",
           "sourceSession": "2-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -786,7 +786,7 @@ window.NUTRITION_DATA = {
           "lessonTitle": "糖質と食物繊維（第2回目-1・第2回目-2）",
           "prompt": "糖質のエネルギーを体内の肝臓や筋肉に貯蔵しておく際の多糖を何というか。(カタカナで記入してください)",
           "answer": "グリコーゲン",
-          "explanation": "動物体内でグルコースが重合して貯蔵される多糖がグリコーゲンです。",
+          "explanation": "",
           "sourceSession": "2-1",
           "answerVerification": "暫定：既存正解"
         }
@@ -979,7 +979,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "グリセロール（グリセリン）とコレステロールが結合している。",
-          "explanation": "中性脂肪はグリセロール（グリセリン）1分子と脂肪酸3分子が結合した単純脂質です。",
+          "explanation": "",
           "sourceSession": "3-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1006,7 +1006,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "炭化水素鎖に二重結合が存在するのは不飽和脂肪酸です（飽和脂肪酸は二重結合を持ちません）。",
+          "explanation": "不飽和脂肪酸は、炭化水素鎖に二重結合が存在する。",
           "sourceSession": "3-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1033,7 +1033,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "酪酸などの短鎖脂肪酸はバターなどの乳製品に特徴的に含まれます。",
+          "explanation": "",
           "sourceSession": "3-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1060,7 +1060,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "不飽和脂肪酸を多く含む油脂（植物油や魚油など）は、常温で液体であることが多いです。",
+          "explanation": "",
           "sourceSession": "3-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1087,7 +1087,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "二重結合を持つ不飽和脂肪酸の方が飽和脂肪酸より酸化されやすい性質があります。",
+          "explanation": "",
           "sourceSession": "3-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1114,7 +1114,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "必須脂肪酸（n-6系のα-リノレン酸、n-3系のリノール酸など）は不飽和脂肪酸に含まれます。",
+          "explanation": "",
           "sourceSession": "3-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1141,7 +1141,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "飽和脂肪酸の過剰摂取は血中LDLコレステロール濃度上昇などの要因となります。",
+          "explanation": "",
           "sourceSession": "3-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1168,7 +1168,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "EPAやDHAは青魚などに多く含まれるn-3（ω3）系多価不飽和脂肪酸です。",
+          "explanation": "",
           "sourceSession": "3-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1195,7 +1195,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "レシチン（ホスファチジルコリン）はリン酸を含む複合脂質（リン脂質）です。",
+          "explanation": "",
           "sourceSession": "3-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1226,7 +1226,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "低密度リポたんぱく質（LDL）",
-          "explanation": "低密度リポたんぱく質（LDL）は悪玉コレステロール、高密度リポたんぱく質（HDL）は善玉コレステロールと呼ばれます。",
+          "explanation": "",
           "sourceSession": "3-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -1627,7 +1627,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "たんぱく質を構成するアミノ酸は20種類です（必須アミノ酸が9種類）。",
+          "explanation": "たんぱく質は、20種類のアミノ酸が多数結合している。",
           "sourceSession": "4-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1654,7 +1654,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "ヒトの必須アミノ酸（不可欠アミノ酸）は9種類です。",
+          "explanation": "ヒトの必須アミノ酸（不可欠アミノ酸）は、9種類である。",
           "sourceSession": "4-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1681,7 +1681,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "非必須アミノ酸（可欠アミノ酸）はヒト体内で合成することができます。",
+          "explanation": "",
           "sourceSession": "4-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1708,7 +1708,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "グルタミン酸は代表的なうま味成分です。",
+          "explanation": "",
           "sourceSession": "4-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1735,7 +1735,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "複合たんぱく質はアミノ酸だけでなく、糖や脂質、リン酸などが結合しています。",
+          "explanation": "複合たんぱく質は、アミノ酸だけでなく、糖や脂質、リン酸などが結合している。",
           "sourceSession": "4-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -1762,7 +1762,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "グルテリンは単純たんぱく質に分類されます。",
+          "explanation": "",
           "sourceSession": "4-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1789,7 +1789,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "たんぱく質の栄養価はアミノ酸の総量だけでなく、必須アミノ酸のバランス（アミノ酸スコアなど）によって決まります。",
+          "explanation": "",
           "sourceSession": "4-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1816,7 +1816,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "ご飯と大豆製品を組み合わせると互いの制限アミノ酸を補い合い、栄養価が高まります。",
+          "explanation": "",
           "sourceSession": "4-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -1855,7 +1855,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "4kcal",
-          "explanation": "たんぱく質のエネルギー換算係数は4kcal/gです（糖質も4kcal/g、脂質は9kcal/g）。",
+          "explanation": "",
           "sourceSession": "4-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -2220,7 +2220,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "脂溶性ビタミンは、油脂の多い食事の方が吸収率は高くなります。",
+          "explanation": "脂溶性ビタミンは、油脂の多い食事の方が吸収率は高くなる。",
           "sourceSession": "5-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2247,7 +2247,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "脂溶性ビタミンは過剰に摂取すると体内に蓄積され、過剰症の原因となることがあります。",
+          "explanation": "脂溶性ビタミンは過剰に摂取すると体内に蓄積される。",
           "sourceSession": "5-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2274,7 +2274,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "きくらげ・乾しいたけはビタミンDの供給源となる食品です。ビタミンA（β-カロテンなど）は緑黄色野菜（人参、かぼちゃ）などに含まれます。",
+          "explanation": "ビタミンDの供給源となる植物性食品には、きくらげ・乾しいたけがある。ビタミンAは緑黄色野菜（人参、かぼちゃ）など。",
           "sourceSession": "5-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2301,7 +2301,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "水溶性ビタミンは過剰に摂取しても余剰分が尿などから排泄されやすいため、過剰症になりにくい性質があります。",
+          "explanation": "",
           "sourceSession": "5-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2336,7 +2336,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "ビタミンK",
-          "explanation": "血液凝固因子の生成に関わるビタミンはビタミンKです。",
+          "explanation": "",
           "sourceSession": "5-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2363,7 +2363,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "ビタミンKなどは腸内細菌によっても合成されます。",
+          "explanation": "",
           "sourceSession": "5-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2390,7 +2390,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "葉酸は緑黄色野菜（ブロッコリー、ほうれんそう）や枝豆などに多く含まれます。",
+          "explanation": "",
           "sourceSession": "5-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2417,7 +2417,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "壊血病はビタミンCの欠乏症です。",
+          "explanation": "ビタミンCの欠乏症には「壊血病」がある。",
           "sourceSession": "5-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2444,7 +2444,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "糖質をエネルギー源として利用するには、脂質と比べてビタミンB1をより多く必要とします。",
+          "explanation": "糖質をエネルギー源として利用するには、脂質と比べてビタミンB1を多く必要とする。",
           "sourceSession": "5-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -2809,7 +2809,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "ナトリウムは多量ミネラルに分類されます。",
+          "explanation": "ナトリウムは多量ミネラルである。",
           "sourceSession": "6-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2836,7 +2836,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "食塩（ナトリウム）の過剰摂取は高血圧の要因となります。",
+          "explanation": "",
           "sourceSession": "6-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2863,7 +2863,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "カルシウムの消化管での吸収率は、野菜類よりも牛乳・乳製品の方が高いです。",
+          "explanation": "カルシウムの消化管での吸収率は、野菜類よりの牛乳・乳製品方が高い。",
           "sourceSession": "6-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2890,7 +2890,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "カルシウムは骨や歯の形成だけでなく、血液凝固や神経伝達・筋収縮にも関与します。",
+          "explanation": "",
           "sourceSession": "6-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -2917,7 +2917,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "こんぶ・わかめなどの海藻類はヨウ素の代表的な供給源です。",
+          "explanation": "",
           "sourceSession": "6-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2944,7 +2944,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "貧血につながる可能性があるのは鉄の「摂取不足」です。",
+          "explanation": "鉄の摂取不足は、貧血になる可能性がある。",
           "sourceSession": "6-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2971,7 +2971,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "ヨウ素は甲状腺ホルモンを構成する成分であり、甲状腺に多く含まれます。",
+          "explanation": "",
           "sourceSession": "6-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -2998,7 +2998,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "鉄は良質たんぱく質やビタミンCなどと一緒に摂ることで吸収率が高まります。",
+          "explanation": "",
           "sourceSession": "6-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -3327,7 +3327,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "摂食中枢や満腹中枢などの摂食調節中枢は間脳の視床下部に存在します。",
+          "explanation": "",
           "sourceSession": "7-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3354,7 +3354,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "摂食中枢が刺激されると、食物の摂取を促進します。",
+          "explanation": "摂食中枢が刺激されると、食物の摂取を促進する",
           "sourceSession": "7-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3381,7 +3381,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "血液中のグルコース濃度（血糖値）が増加すると、満腹中枢が刺激されます。",
+          "explanation": "血液中のグルコース濃度(血糖値)が増加すると、満腹中枢が刺激される。",
           "sourceSession": "7-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3408,7 +3408,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "胃壁が伸展すると、食欲は低下します。",
+          "explanation": "胃壁が伸展すると、食欲は低下する",
           "sourceSession": "7-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3443,7 +3443,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "うま味――グルタミン酸",
-          "explanation": "うま味成分の代表はグルタミン酸です。塩味は食塩、苦味はカフェインなどが関わります。",
+          "explanation": "",
           "sourceSession": "7-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -3470,7 +3470,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "胃は食物を一時貯留し、胃液と混ぜてかゆ状（粥状）にします。",
+          "explanation": "",
           "sourceSession": "7-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -3497,7 +3497,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "胃は塩酸を含む酸性の胃液を分泌します。",
+          "explanation": "胃は酸性の胃液を分泌する。",
           "sourceSession": "7-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -3524,7 +3524,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "膵液には糖質・たんぱく質・脂肪（リパーゼなど）の分解酵素が含まれています。",
+          "explanation": "膵液には、糖質とたんぱく質、脂肪の分解酵素が含まれている。",
           "sourceSession": "7-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -3853,7 +3853,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "唾液には、でんぷんの分解酵素（アミラーゼ）が含まれています。",
+          "explanation": "唾液には、でんぷんの分解酵素が含まれている。",
           "sourceSession": "8-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3880,7 +3880,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "胃液には塩酸とペプシノーゲン（ペプシン）が含まれます。",
+          "explanation": "",
           "sourceSession": "8-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3907,7 +3907,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "胃にペプシン、唾液にアミラーゼが含まれます。",
+          "explanation": "胃にペプシン、唾液にアミラーゼが含まれる。",
           "sourceSession": "8-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3934,7 +3934,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "胃液中のペプシン（塩酸により活性化）によってたんぱく質の消化が始まります。",
+          "explanation": "",
           "sourceSession": "8-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3961,7 +3961,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "食道の蠕動運動によって食物が胃へ送り込まれます。",
+          "explanation": "",
           "sourceSession": "8-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -3988,7 +3988,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "膵液にはリパーゼが含まれています。胆汁は脂質を乳化する胆汁酸などを含みます。",
+          "explanation": "膵液には、リパーゼが含まれている。",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4015,7 +4015,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "多くの消化酵素は膵臓で作られ、膵液として十二指腸内に分泌されます。",
+          "explanation": "",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4042,7 +4042,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "トリプシンやキモトリプシンは膵液に含まれる代表的なタンパク質分解酵素です。",
+          "explanation": "",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4069,7 +4069,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "小腸の内壁にある絨毛・微絨毛によって効率よく栄養素が吸収されます。",
+          "explanation": "",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4096,7 +4096,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "小腸までの消化で糖質は、単糖まで分解されます（アミノ酸まで分解されるのはたんぱく質です）。",
+          "explanation": "小腸までの消化で糖質は、単糖まで分解される。",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4123,7 +4123,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "大腸では便の形成が行われます。",
+          "explanation": "大腸では便の形成が行われる。",
           "sourceSession": "8-2",
           "answerVerification": "暫定：既存正解"
         }
@@ -4560,7 +4560,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "糖質は小腸の絨毛から単糖として吸収されます。",
+          "explanation": "糖質は小腸の絨毛から単糖として吸収される。",
           "sourceSession": "9-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -4587,7 +4587,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "でんぷんは小腸の絨毛からグルコース(ぶどう糖)として吸収されます。",
+          "explanation": "でんぷんは小腸の絨毛からグルコース(ぶどう糖)として吸収される。",
           "sourceSession": "9-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -4614,7 +4614,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "ショ糖（スクロース）は分解されてグルコース（ぶどう糖）とフルクトース（果糖）として吸収されます。",
+          "explanation": "",
           "sourceSession": "9-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -4641,7 +4641,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "吸収された単糖は毛細血管から門脈を経て肝臓へ運ばれます。",
+          "explanation": "",
           "sourceSession": "9-1",
           "answerVerification": "暫定：既存正解"
         },
@@ -4668,7 +4668,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "たんぱく質は小腸の絨毛からアミノ酸として吸収されます。",
+          "explanation": "たんぱく質は小腸の絨毛からアミノ酸として吸収される。",
           "sourceSession": "9-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4695,7 +4695,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "×",
-          "explanation": "長鎖脂肪酸は小腸で吸収され、リンパ管へと流入します。",
+          "explanation": "長鎖脂肪酸は小腸で吸収され、リンパ管へと流入する。",
           "sourceSession": "9-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4722,7 +4722,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "水溶性ビタミンは小腸で吸収され、毛細血管から門脈へ流入します。",
+          "explanation": "",
           "sourceSession": "9-2",
           "answerVerification": "暫定：既存正解"
         },
@@ -4749,7 +4749,7 @@ window.NUTRITION_DATA = {
             }
           ],
           "answer": "〇",
-          "explanation": "アミノ酸は小腸の絨毛から吸収され、毛細血管から門脈へ流入します。",
+          "explanation": "",
           "sourceSession": "9-2",
           "answerVerification": "暫定：既存正解"
         }
