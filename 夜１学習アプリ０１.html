@@ -84,6 +84,42 @@
         transform: translateY(0);
       }
     }
+    /* 学習中も開けるヘルプシート（既存画面とは独立） */
+    #studyHelp[hidden] { display: none !important; }
+    #studyHelp {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(15, 23, 42, .62);
+    }
+    .study-help-sheet {
+      width: 100%; max-width: 480px; max-height: 88vh; max-height: 88dvh;
+      display: flex; flex-direction: column; background: #fff;
+      border-radius: 24px 24px 0 0; box-shadow: 0 -12px 48px rgba(15,37,55,.22);
+      padding-bottom: env(safe-area-inset-bottom); color: #1e293b;
+    }
+    .study-help-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 14px 18px; border-bottom:1px solid #e2e8f0; flex-shrink:0; }
+    .study-help-header h2 { font-size:18px; font-weight:700; color:#0f2537; margin:0; }
+    .study-help-header p { font-size:12px; margin:3px 0 0; color:#64748b; }
+    .study-help-close { min-width:44px; min-height:44px; padding:0 12px; border:1px solid #dbe2ea; background:#f8fafc; color:#16324f; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer; }
+    .study-help-body { padding: 12px 14px 18px; overflow-y:auto; min-height:0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scroll-padding:12px; }
+    .study-help-topic { border:1px solid #e2e8f0; border-radius:13px; margin:0 0 8px; background:#fff; overflow:hidden; }
+    .study-help-topic summary { display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; padding:13px 12px; font-size:14px; font-weight:700; color:#16324f; cursor:pointer; min-height:46px; }
+    .study-help-topic summary::-webkit-details-marker { display:none; }
+    .study-help-topic summary::after { content:'＋'; flex-shrink:0; color:#0f766e; font-size:16px; font-weight:700; }
+    .study-help-topic[open] summary { background:#f0fdfa; color:#0f766e; border-bottom:1px solid #ccfbf1; }
+    .study-help-topic[open] summary::after { content:'−'; }
+    .study-help-content { padding:12px; font-size:13px; line-height:1.75; overflow-wrap:anywhere; }
+    .study-help-content p { margin:0 0 9px; }
+    .study-help-content p:last-child { margin-bottom:0; }
+    .study-help-content strong { color:#0f2537; }
+    .study-help-content ol { list-style:decimal; margin:0 0 9px; padding-left:1.35em; }
+    .study-help-content li { margin-bottom:3px; }
+    .study-help-note { background:#f8fafc; padding:9px 10px; border-radius:9px; color:#475569; }
+    .study-help-warning { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; padding:9px 10px; border-radius:9px; }
+    .study-help-link { display:inline-flex; align-items:center; justify-content:center; min-width:34px; min-height:34px; border:1px solid #cbd5e1; background:#f8fafc; color:#0f766e; font-size:15px; font-weight:700; border-radius:11px; flex-shrink:0; cursor:pointer; }
+    .study-help-link.on-dark { border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.12); color:#ccfbf1; }
+    .study-help-close:focus-visible, .study-help-topic summary:focus-visible, .study-help-link:focus-visible, #studyHelpBtn:focus-visible { outline:2px solid #0d9488; outline-offset:2px; }
+    @media (prefers-reduced-motion: reduce) { .study-help-sheet { animation:none; } }
   </style>
 </head>
 <body>
@@ -182,6 +218,13 @@
         </svg>
         要点
       </button>
+      <button id="studyHelpBtn" type="button" aria-haspopup="dialog" aria-controls="studyHelp" aria-expanded="false"
+        class="flex-1 flex flex-col items-center py-1.5 rounded-xl text-xs font-medium transition text-slate-500 hover:text-navy-900">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 9a2.5 2.5 0 015 0c0 2-2.5 2.2-2.5 4m0 3h.01"/>
+        </svg>
+        ヘルプ
+      </button>
     </nav>
 
     <!-- 科目クイック切替シート -->
@@ -228,6 +271,85 @@
         </div>
         <div id="modalPointsBody" class="p-5 overflow-y-auto space-y-3 text-sm leading-relaxed text-slate-700"></div>
       </div>
+    </div>
+
+    <!-- 学習アプリの使い方：現在の画面はそのまま -->
+    <div id="studyHelp" hidden>
+      <section class="study-help-sheet slide-up" role="dialog" aria-modal="true" aria-labelledby="studyHelpTitle">
+        <div class="study-help-header">
+          <div><h2 id="studyHelpTitle">使い方・ヘルプ</h2><p>知りたい項目をタップしてください。</p></div>
+          <button type="button" id="studyHelpClose" class="study-help-close">閉じる</button>
+        </div>
+        <div class="study-help-body" id="studyHelpBody">
+          <details class="study-help-topic" data-help-section="start">
+            <summary>学習の始め方</summary>
+            <div class="study-help-content">
+              <ol><li>ホームで学習する科目を選ぶ。</li><li>出題範囲（全授業回・各回）を選ぶ。</li><li>問題の種類・出題順序を選んで「学習開始」。</li></ol>
+              <p><strong>確認問題：</strong>授業のPDFの問題。実際の試験対策に。</p>
+              <p><strong>復習問題：</strong>確認問題をもとにした穴埋めなどの問題。知識の定着に。両方選択することもできます。</p>
+              <p><strong>順番通り／ランダム：</strong>元の順番／順不同で出題。途中で切り替えた場合は、未解答の問題の順番が変わります。</p>
+              <p><strong>全科目ミックス：</strong>全4科目・全授業回をまとめて学習します。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="quiz">
+            <summary>問題の解き方・途中再開</summary>
+            <div class="study-help-content">
+              <p><strong>選択問題・〇×：</strong>選択肢をタップすると採点されます。</p>
+              <p><strong>複数選択：</strong>該当するものをすべて選び、「回答する」を押します。</p>
+              <p><strong>記述・穴埋め（自己採点）：</strong>答えを考えてから「模範解答・解説を見る」を押し、自分で〇か×を選びます。</p>
+              <p>採点した時点で記録されます。「次の問題へ」で進み、最後に結果を確認できます。確認問題の解説はPDFにフィードバックがある場合に表示されます。</p>
+              <p><strong>途中でやめても大丈夫：</strong>同じ科目・範囲・問題の種類で始めると続きから再開します。結果画面では間違えた問題の解き直し、同じ条件での再演習もできます。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="dashboard">
+            <summary>ダッシュボードの見方</summary>
+            <div class="study-help-content">
+              <p><strong>進捗（％）：</strong>全問題のうち、一度でも解答した問題の割合。</p>
+              <p><strong>正答率：</strong>これまでの通常学習で正解した回数 ÷ 解答回数。</p>
+              <p><strong>解答済：</strong>一度でも解答した問題数／対象の全問題数。</p>
+              <p><strong>要復習：</strong>現在、苦手として登録されている問題数。</p>
+              <p class="study-help-note">確認問題・復習問題を含む学習状況です。模擬試験の成績は正答率・解答済に含まれず、要復習（苦手度）には反映されます。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="weak">
+            <summary>苦手問題・要復習</summary>
+            <div class="study-help-content">
+              <p>間違えた問題は自動で要復習に登録されます。正解した問題も「弱点に追加」で登録できます。</p>
+              <p><strong>苦手度：</strong>不正解で＋1、正解で−1。0になると要復習から外れます。</p>
+              <p><strong>特に苦手：</strong>苦手度3以上の問題です。難しい問題から優先して集中演習できます。</p>
+              <p class="study-help-note">例：苦手度3 → 正解すると2 → 正解すると1 → 正解すると0。最初の正解で「特に苦手」からは外れますが、要復習には残ります。</p>
+              <p>下の「要復習」から一覧・個別演習・集中演習ができます。「弱点解除」は手動で苦手度を0にします。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="exam">
+            <summary>模擬試験・結果の確認</summary>
+            <div class="study-help-content">
+              <ol><li>ホームで「模擬試験開始」を押す。</li><li>科目、出題数、制限時間を指定し、開始。</li><li>確認問題からランダムに出題されます。解答を選び、最後に「テスト完了」を押すと採点します。</li></ol>
+              <p>未解答は不正解になります。制限時間に達すると自動で採点されます。</p>
+              <p class="study-help-warning"><strong>時間は止まりません。</strong> ヘルプを開いたり、アプリを閉じたりしても制限時間は進みます。途中なら「模擬試験の続き」で再開できます。</p>
+              <p>「模擬試験の結果・履歴」で、実施日時ごとの成績・解答・解説を確認できます。同じ科目・出題数の成績推移も確認できます。</p>
+              <p>模試の結果は苦手度に反映されますが、通常学習の正答率・解答済数には加算されません。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="points">
+            <summary>要点</summary>
+            <div class="study-help-content">
+              <p>各授業回の重要な内容をまとめて確認できます。下の「要点」から一覧を開き、「この回を解く」で学習に進めます。</p>
+              <p>画面上部の「要点」からも、科目の要点を確認できます。</p>
+            </div>
+          </details>
+          <details class="study-help-topic" data-help-section="history">
+            <summary>学習履歴の保存・復元・リセット</summary>
+            <div class="study-help-content">
+              <p>学習履歴は解答時に自動で記録されます。手動の保存・復元は、現在の全4科目の履歴を退避しておくための機能です。</p>
+              <p><strong>保存：</strong>全4科目の現在の履歴を保存します。すでに保存されている場合は上書きです。</p>
+              <p><strong>復元：</strong>全4科目の履歴を最後に保存した時点の状態に戻します。保存後の進捗は置き換わります。</p>
+              <p><strong>リセット：</strong>やり直したい科目にチェックし、リセットを押します。選択した科目の学習履歴が初期化され、該当科目を含む模試の記録も削除されます。</p>
+              <p class="study-help-warning">保存・復元は同じブラウザ内だけで使えます。別の端末やブラウザ（LINEとChromeなど）には引き継げません。ブラウザのデータを消すと保存分も失われることがあります。</p>
+            </div>
+          </details>
+        </div>
+      </section>
     </div>
 
     <!-- トースト通知 -->
@@ -888,7 +1010,7 @@
               </span>
               <h2 class="text-base font-bold mt-1.5">${escapeHtml(scopeName)} 学習ダッシュボード</h2>
             </div>
-            <span class="text-xs font-bold text-teal-200">${currentStats.progress}%</span>
+            <div class="flex items-center gap-2 shrink-0"><span class="text-xs font-bold text-teal-200">${currentStats.progress}%</span><button type="button" class="study-help-link on-dark" data-help-topic="dashboard" aria-label="ダッシュボードの見方" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           </div>
 
           <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mt-2.5">
@@ -923,7 +1045,7 @@
         </section>
 
         <section class="bg-white rounded-2xl border border-warm-border p-3 mb-3">
-          <h2 class="text-sm font-bold">苦手問題の学習状況</h2>
+          <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-bold">苦手問題の学習状況</h2><button type="button" class="study-help-link" data-help-topic="weak" aria-label="苦手問題の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           ${renderWeakStats(mix ? null : currentSubj.id)}
           <button type="button" data-action="${mix?'start-all-weak':'start-weak'}" class="w-full py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-bold">${mix?'全科目':escapeHtml(currentSubj.name)}の苦手問題に挑戦する</button>
         </section>
@@ -942,7 +1064,7 @@
           </div>
         </section>
         <section class="bg-white border border-slate-200 rounded-2xl p-3 mb-3.5">
-          <h2 class="text-sm font-bold text-navy-900 mb-2">学習履歴の保存・復元（全4科目）</h2>
+          <div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm font-bold text-navy-900">学習履歴の保存・復元（全4科目）</h2><button type="button" class="study-help-link" data-help-topic="history" aria-label="履歴の保存・復元の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" data-action="save-snapshot" class="bg-navy-900 text-white rounded-xl py-3 px-2 text-xs font-bold">学習履歴を保存する</button>
             <button type="button" data-action="restore-snapshot" ${snapshot ? '' : 'disabled'} class="border border-slate-300 rounded-xl py-3 px-2 text-xs font-bold text-navy-900 disabled:opacity-40">学習履歴を復元する</button>
@@ -952,7 +1074,7 @@
         </section>
 
         <section class="bg-white border border-slate-200 rounded-2xl p-3 mt-3 mb-3">
-          <h2 class="text-sm font-bold mb-2">学習履歴リセット</h2>
+          <div class="flex items-center justify-between gap-2 mb-2"><h2 class="text-sm font-bold">学習履歴リセット</h2><button type="button" class="study-help-link" data-help-topic="history" aria-label="履歴リセットの説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           <p class="text-xs text-slate-600 mb-2">リセットする科目を選択してください。（複数選択可）</p>
           <div class="grid grid-cols-2 gap-2 mb-3">${SUBJECTS_DATA.map(subj => `<label class="flex items-center gap-2 py-2 text-sm"><input type="checkbox" name="resetSubject" value="${escapeHtml(subj.id)}" class="w-5 h-5 accent-teal-600">${escapeHtml(subj.name)}</label>`).join('')}</div>
           <button id="resetSelectedBtn" type="button" data-action="reset-selected" disabled class="w-full border border-rose-400 text-rose-700 rounded-xl py-3 text-sm font-bold disabled:opacity-40">学習履歴リセット</button>
@@ -1991,6 +2113,61 @@
       mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><label>科目<select id="examHistoryFilter" class="w-full border rounded p-2">${[['all-records','すべて'],...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===examFilter?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label>${groups.length?`<label class="block mt-3">成績推移（同じ科目・出題数）<select id="examCompare" class="w-full border rounded p-2">${groups.map(g=>{const [id,n]=g.split('|');return `<option value="${g}" ${g===examCompare?'selected':''}>${escapeHtml(examName(id))} ${n}問</option>`;}).join('')}</select></label>${examGraph(compare,r=>r.correct/r.total*100,'正答率（%）',100)}${examGraph(compare,r=>r.seconds/60,'所要時間（分）')}`:''}</section><h2 class="font-bold my-3">試験履歴</h2>${rows.slice().reverse().map(r=>`<button data-action="exam-detail-${r.i}" class="block w-full text-left bg-white rounded-xl border p-3 mb-2"><span class="text-xs">${escapeHtml(examDate(r.started||r.ended))}</span><br><b>${escapeHtml(examName(r.scope))}　${Math.round(r.correct/r.total*100)}%</b><br><span class="text-sm">${r.correct}/${r.total}問　所要時間 ${examTime(r.seconds)}</span></button>`).join('')||'<p>まだ模擬試験の記録がありません。</p>'}`;
       document.getElementById('examHistoryFilter').onchange=ev=>{examFilter=ev.target.value;renderExamHistory();};const c=document.getElementById('examCompare');if(c)c.onchange=ev=>{examCompare=ev.target.value;renderExamHistory();};
     }
+
+    // ヘルプは画面遷移や履歴保存を行わず、現在の学習状態を保持する。
+    const studyHelp = document.getElementById('studyHelp');
+    const studyHelpBody = document.getElementById('studyHelpBody');
+    const studyHelpBtn = document.getElementById('studyHelpBtn');
+    const studyHelpClose = document.getElementById('studyHelpClose');
+    const studyHelpTopics = [...studyHelpBody.querySelectorAll('[data-help-section]')];
+    let studyHelpPreviousFocus = null, studyHelpOldOverflow = '', studyHelpInert = [];
+    const defaultHelpTopic = () => ({home:'start', quiz:'quiz', result:'quiz', review:'weak', points:'points', exam:'exam', 'exam-history':'exam'}[state.view] || 'start');
+
+    function openStudyHelp(topic = defaultHelpTopic()) {
+      if (!studyHelp.hidden) return;
+      studyHelpPreviousFocus = document.activeElement;
+      studyHelpOldOverflow = document.body.style.overflow;
+      studyHelpInert = [...document.querySelectorAll('#app > header, #app > main, #app > nav')].map(el => [el,el.hasAttribute('inert')]);
+      studyHelpInert.forEach(([el]) => el.setAttribute('inert',''));
+      document.body.style.overflow = 'hidden';
+      studyHelpTopics.forEach(el => { el.open = el.dataset.helpSection === topic; });
+      studyHelp.hidden = false;
+      studyHelpBtn.setAttribute('aria-expanded','true');
+      studyHelpBody.scrollTop = 0;
+      const selected = studyHelpTopics.find(el => el.open);
+      if (selected) {
+        const offset = selected.getBoundingClientRect().top - studyHelpBody.getBoundingClientRect().top;
+        studyHelpBody.scrollTop = Math.max(0, offset - 12);
+      }
+      studyHelpClose.focus({preventScroll:true});
+    }
+    function closeStudyHelp() {
+      if (studyHelp.hidden) return;
+      studyHelp.hidden = true;
+      studyHelpBtn.setAttribute('aria-expanded','false');
+      document.body.style.overflow = studyHelpOldOverflow;
+      studyHelpInert.forEach(([el,wasInert]) => {if(!wasInert) el.removeAttribute('inert');});
+      studyHelpInert = [];
+      const target = studyHelpPreviousFocus?.isConnected ? studyHelpPreviousFocus : studyHelpBtn;
+      target.focus({preventScroll:true});
+    }
+    studyHelpBtn.addEventListener('click', () => openStudyHelp());
+    studyHelpClose.addEventListener('click', closeStudyHelp);
+    studyHelp.addEventListener('click', e => {if (e.target === studyHelp) closeStudyHelp();});
+    document.addEventListener('click', e => {
+      const target = e.target.closest('[data-help-topic]');
+      if (target) openStudyHelp(target.dataset.helpTopic);
+    });
+    document.addEventListener('keydown', e => {
+      if (studyHelp.hidden) return;
+      if (e.key === 'Escape') {e.preventDefault();closeStudyHelp();return;}
+      if (e.key === 'Tab') {
+        const focusable = [studyHelpClose, ...studyHelpTopics.map(el=>el.querySelector('summary'))];
+        const first=focusable[0], last=focusable[focusable.length-1];
+        if (e.shiftKey && document.activeElement===first) {e.preventDefault();last.focus();}
+        else if (!e.shiftKey && document.activeElement===last) {e.preventDefault();first.focus();}
+      }
+    });
 
     // 初期描画
     migrateExam();
