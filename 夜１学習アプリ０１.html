@@ -987,7 +987,7 @@
       const snapshot = readSnapshot();
       mainContent.innerHTML = `
         <section class="bg-white rounded-2xl border border-warm-border p-3 mb-3">
-          <h2 class="text-xs font-bold text-navy-900 mb-1.5">科目選択</h2>
+          <div class="flex items-center justify-between gap-2 mb-1.5"><h2 class="text-xs font-bold text-navy-900">科目選択</h2><button type="button" class="study-help-link" data-help-topic="start" aria-label="学習の始め方・科目選択の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
           <div class="grid grid-cols-2 gap-1.5">${subjectCardsHtml}
             <button type="button" data-action="select-mix" aria-pressed="${mix}" class="col-span-2 rounded-xl border py-2 text-sm font-bold ${mix ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-navy-900 border-slate-300'}">全科目ミックス</button>
           </div>
