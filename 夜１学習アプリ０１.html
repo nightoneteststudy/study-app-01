@@ -307,6 +307,9 @@
               <p><strong>途中でやめても大丈夫：</strong>同じ科目・範囲・問題の種類で始めると続きから再開します。結果画面では間違えた問題の解き直し、同じ条件での再演習もできます。</p>
             </div>
           </details>
+          <details class="study-help-topic" data-help-section="scope">
+            <summary>試験範囲の選択</summary><div class="study-help-content"><p>今回：現在指定されている試験範囲。過去すべて：過去の試験範囲の問題を重複なしでまとめます。個別の過去範囲も選べます。全体：未割当の新問を含む全登録問題です。</p><p>範囲切替は学習・要復習・ダッシュボード・各回・要点に反映します。学習の続きは範囲別、回答記録と苦手度は問題IDごとに共通です。範囲の切替では記録を消しません。</p><p>模試開始時にも範囲を選べます。開始後の出題は固定され、試験履歴は開始時の範囲を保持します。旧版の模試は範囲未記録として表示します。履歴保存・リセットは従来どおり範囲を問わず科目単位です。</p></div>
+          </details>
           <details class="study-help-topic" data-help-section="dashboard">
             <summary>ダッシュボードの見方</summary>
             <div class="study-help-content">
@@ -314,7 +317,7 @@
               <p><strong>正答率：</strong>これまでの通常学習で正解した回数 ÷ 解答回数。</p>
               <p><strong>解答済：</strong>一度でも解答した問題数／対象の全問題数。</p>
               <p><strong>要復習：</strong>現在、苦手として登録されている問題数。</p>
-              <p class="study-help-note">確認問題・復習問題を含む学習状況です。模擬試験の成績は正答率・解答済に含まれず、要復習（苦手度）には反映されます。</p>
+              <p class="study-help-note">選択中の試験範囲に含まれる確認問題・復習問題の学習状況です。模擬試験の成績は正答率・解答済に含まれず、要復習（苦手度）には反映されます。</p>
             </div>
           </details>
           <details class="study-help-topic" data-help-section="weak">
@@ -333,7 +336,7 @@
               <ol><li>ホームで「模擬試験開始」を押す。</li><li>科目、出題数、制限時間を指定し、開始。</li><li>確認問題からランダムに出題されます。解答を選び、最後に「テスト完了」を押すと採点します。</li></ol>
               <p>未解答は不正解になります。制限時間に達すると自動で採点されます。</p>
               <p class="study-help-warning"><strong>時間は止まりません。</strong> ヘルプを開いたり、アプリを閉じたりしても制限時間は進みます。途中なら「模擬試験の続き」で再開できます。</p>
-              <p>「模擬試験の結果・履歴」で、実施日時ごとの成績・解答・解説を確認できます。同じ科目・出題数の成績推移も確認できます。</p>
+              <p>「模擬試験の結果・履歴」で、実施日時ごとの成績・解答・解説を確認できます。同じ試験範囲・科目・出題数の成績推移も確認できます。</p>
               <p>模試の結果は苦手度に反映されますが、通常学習の正答率・解答済数には加算されません。</p>
             </div>
           </details>
@@ -363,6 +366,7 @@
   </div>
 
   <script src="./data/subjects.js"></script>
+  <script src="./data/exam_ranges.js"></script>
   <script>
   // 全登録科目の読込・検証が完了するまで履歴を操作しない。
   async function bootStudyApp() {
@@ -406,6 +410,36 @@
     const QUESTION_IDS = new Set(ALL_QUESTIONS.map(q => q.id));
     if (QUESTION_IDS.size !== ALL_QUESTIONS.length || ALL_QUESTIONS.some(q => typeof q.id !== 'string' || !q.id)) throw new Error('問題IDの欠落または重複');
 
+    // 試験範囲は登録時点の問題IDの集合。全件・過去集合と個別範囲は区別する。
+    const rangeConfig = window.STUDY_EXAM_RANGES;
+    const rangeError = msg => { throw new Error('data/exam_ranges.js: ' + msg); };
+    if (!rangeConfig || rangeConfig.version !== 1 || !Array.isArray(rangeConfig.ranges) || !rangeConfig.ranges.length) rangeError('試験範囲の設定が見つからないか不正です。');
+    const rangeMap = new Map();
+    const reviewBySource = new Map(ALL_QUESTIONS.filter(q=>q.category==='review').map(q=>[q.sourceQuestionId,q.id]));
+    for (const r of rangeConfig.ranges) {
+      if (!r || typeof r.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(r.id) || ['current','past','all','legacy','all-records'].includes(r.id) || rangeMap.has(r.id) || typeof r.name !== 'string' || !r.name.trim() || !Array.isArray(r.questionIds) || !r.questionIds.length) rangeError('範囲ID・名称・問題一覧が不正です。');
+      const set = new Set(r.questionIds);
+      if (set.size !== r.questionIds.length || [...set].some(id=>!QUESTION_IDS.has(id))) rangeError(r.name+' に重複または未登録の問題IDがあります。');
+      for (const [cf,rv] of reviewBySource) if (set.has(cf)!==set.has(rv)) rangeError(r.name+' の確認・復習問題が対応していません。');
+      rangeMap.set(r.id,{id:r.id,name:r.name,ids:set});
+    }
+    if (!rangeMap.has(rangeConfig.currentRangeId) || !rangeMap.has(rangeConfig.legacyRangeId)) rangeError('今回または旧版引継ぎ範囲のIDが未登録です。');
+    const pastIds = new Set([...rangeMap.values()].filter(r=>r.id!==rangeConfig.currentRangeId).flatMap(r=>[...r.ids]));
+    const resolveRange = id => id==='current' ? rangeConfig.currentRangeId : id;
+    const validRange = id => ['current','past','all'].includes(id) || rangeMap.has(id);
+    const rangeIds = id => id==='all' ? QUESTION_IDS : id==='past' ? pastIds : rangeMap.get(resolveRange(id))?.ids;
+    const rangeName = id => id==='all' ? '全体' : id==='past' ? '過去すべて' : id==='legacy' ? '旧版（範囲未記録）' : rangeMap.get(resolveRange(id))?.name || '範囲不明';
+    const rangeOptions = () => [
+      ['current','今回：'+rangeName('current')],
+      ['past','過去すべて'],
+      ...[...rangeMap.values()].filter(r=>r.id!==rangeConfig.currentRangeId).map(r=>[r.id,'過去：'+r.name]),
+      ['all','全体']
+    ];
+    const rangeSelect = (id, selected) => `<select id="${id}" class="w-full rounded-lg border border-slate-300 bg-slate-50 p-2 text-sm">${rangeOptions().map(([v,n])=>`<option value="${v}" ${v===selected?'selected':''}>${escapeHtml(n)}${v==='past'&&!pastIds.size?'（未登録）':''}</option>`).join('')}</select>`;
+    const scopedQuestions = (range=state.history.selectedRange) => ALL_QUESTIONS.filter(q=>rangeIds(range)?.has(q.id));
+    const lessonsInScope = (subj,range=state.history.selectedRange) => subj.lessons.filter(l=>l.confirmQuestions.some(q=>rangeIds(range)?.has(q.id)));
+    const lessonRangeLabel = subj => lessonsInScope(subj).length ? '対象'+lessonsInScope(subj).length+'回' : '対象なし';
+
     const STORAGE_KEY = 'four_subjects_1mon1to_history_v1';
 
     const SNAPSHOT_KEY = STORAGE_KEY + '_snapshot_v1';
@@ -434,6 +468,7 @@
       const snapshot = readSnapshot();
       if (!snapshot) { showToast('保存した履歴がありません'); return; }
       if (!confirm('現在の全科目の学習履歴を、保存した状態に戻しますか？')) return;
+      if (snapshot.exam && (!Array.isArray(snapshot.exam.ids) || snapshot.exam.ids.some(id=>!QUESTION_IDS.has(id)))) {showToast('保存済み模試の問題データが不足しています。復元は行いません。');return;}
       const previous = state.history.records;
       const previousSessions = state.history.sessions;
       const previousExam = state.history.exam, previousResults = state.history.examResults;
@@ -463,6 +498,7 @@
         selectedLessonId: 'all', // 'all' または科目データの授業回ID
         selectedShuffle: false,
         selectedMix: false,
+        selectedRange: 'current',
         selectedMode: 'both' // 'confirm' | 'review' | 'both'
       };
     }
@@ -486,8 +522,10 @@
     function normalizeSubjectSelection(history) {
       const subj = SUBJECTS_DATA.find(s=>s.id===history.activeSubjectId) || SUBJECTS_DATA[0];
       history.activeSubjectId = subj.id;
+      if (!validRange(history.selectedRange)) history.selectedRange='current';
+      if (history.selectedRange===rangeConfig.currentRangeId) history.selectedRange='current';
       const lesson = history.lessonBySubject[subj.id] || history.selectedLessonId;
-      history.selectedLessonId = subj.lessons.some(l=>l.id===lesson) ? lesson : 'all';
+      history.selectedLessonId = lessonsInScope(subj,history.selectedRange).some(l=>l.id===lesson) ? lesson : 'all';
       history.lessonBySubject[subj.id] = history.selectedLessonId;
       return history;
     }
@@ -570,7 +608,7 @@
       return Object.entries(state.history.records)
         .filter(([qId, rec]) => {
           if (weakLevel(rec) === 0) return false;
-          if (!QUESTION_IDS.has(qId)) return false;
+          if (!rangeIds(state.history.selectedRange)?.has(qId)) return false;
           if (!subjectId) return true;
           const q = ALL_QUESTIONS.find((item) => item.id === qId);
           return q && q.subjectId === subjectId;
@@ -581,8 +619,8 @@
     // 科目別または全体の統計
     function getScopeStats(subjectId = null) {
       const targetQuestions = subjectId
-        ? ALL_QUESTIONS.filter((q) => q.subjectId === subjectId)
-        : ALL_QUESTIONS;
+        ? scopedQuestions().filter((q) => q.subjectId === subjectId)
+        : scopedQuestions();
 
       let answeredCount = 0;
       let totalAttempts = 0;
@@ -610,7 +648,7 @@
 
     // 回別統計（指定科目内）
     function getLessonStats(subjectId, lessonId) {
-      const qs = ALL_QUESTIONS.filter((q) => q.subjectId === subjectId && q.lessonId === lessonId);
+      const qs = scopedQuestions().filter((q) => q.subjectId === subjectId && q.lessonId === lessonId);
       let answered = 0;
       let totalAttempts = 0;
       let totalCorrect = 0;
@@ -635,9 +673,10 @@
     function getFilteredQuestions(
       subjectId = state.history.activeSubjectId,
       lessonId = state.history.selectedLessonId,
-      mode = state.history.selectedMode
+      mode = state.history.selectedMode,
+      range = state.history.selectedRange
     ) {
-      return ALL_QUESTIONS.filter((q) => {
+      return scopedQuestions(range).filter((q) => {
         const matchSubject = q.subjectId === subjectId;
         const matchLesson = lessonId === 'all' || q.lessonId === lessonId;
         const matchMode =
@@ -670,7 +709,7 @@
         }
       });
 
-      headerSubjectBadge.textContent = state.history.selectedMix ? "全科目ミックス" : `${currentSubj.name}（${currentSubj.rangeLabel}）`;
+      headerSubjectBadge.textContent = `${state.history.selectedMix ? "全科目ミックス" : currentSubj.name}｜${rangeName(state.history.selectedRange)}`;
     }
 
     function escapeHtml(str) {
@@ -696,13 +735,14 @@
 
     // 学習セッション開始
     function sessionKey(o) {
-      return JSON.stringify([o.allSubjectsMix ? 'all' : o.subjectId, o.lessonId, o.mode, !!o.onlyWeak, o.specificIds ? [...o.specificIds].sort() : null]);
+      return JSON.stringify([o.allSubjectsMix ? 'all' : o.subjectId, o.lessonId, o.mode, !!o.onlyWeak, o.specificIds ? [...o.specificIds].sort() : null, resolveRange(o.rangeId || rangeConfig.legacyRangeId)]);
     }
     // Migrate old ordered/random slots without double-counting historical answers.
     function migrateSessions() {
       const sessions = state.history.sessions;
       for (const [oldKey, entry] of Object.entries(sessions)) {
         if (!entry || !entry.options) continue;
+        if (!entry.options.rangeId) entry.options.rangeId=Array.isArray(entry.ids)&&entry.ids.every(id=>rangeIds(rangeConfig.legacyRangeId).has(id))?rangeConfig.legacyRangeId:'all';
         const key = sessionKey(entry.options);
         if (key === oldKey) continue;
         const existing = sessions[key];
@@ -723,8 +763,11 @@
       shuffle = false,
       onlyWeak = false,
       specificIds = null,
-      allSubjectsMix = false, restart = false
+      allSubjectsMix = false, restart = false, rangeId = resolveRange(state.history.selectedRange)
     } = {}) {
+      if (!validRange(rangeId)) {showToast('試験範囲が見つかりません');return;}
+      rangeId=resolveRange(rangeId);
+      state.history.selectedRange=rangeId===rangeConfig.currentRangeId?'current':rangeId;
       if (!allSubjectsMix) {
         state.history.selectedMix = false;
         state.history.activeSubjectId = subjectId;
@@ -734,16 +777,16 @@
         saveHistory();
       }
 
-      const options = {subjectId, lessonId, mode, shuffle, onlyWeak, specificIds, allSubjectsMix};
+      const options = {subjectId, lessonId, mode, shuffle, onlyWeak, specificIds, allSubjectsMix, rangeId};
       const key = sessionKey(options);
       migrateSessions();
       const saved = state.history.sessions[key];
       if (saved && !restart) {
         let queue = saved.ids.map(id => ALL_QUESTIONS.find(q => q.id === id));
-        if (queue.every(Boolean) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
+        if (queue.every(q=>q&&rangeIds(rangeId).has(q.id)) && saved.currentIndex >= 0 && saved.currentIndex < queue.length) {
           if (!onlyWeak && !Array.isArray(specificIds)) {
             const oldIds = new Set(saved.ids);
-            const scope = allSubjectsMix ? ALL_QUESTIONS.filter(q=>mode==='both'||q.category===mode) : getFilteredQuestions(subjectId,lessonId,mode);
+            const scope = allSubjectsMix ? scopedQuestions(rangeId).filter(q=>mode==='both'||q.category===mode) : getFilteredQuestions(subjectId,lessonId,mode,rangeId);
             const additions = scope.filter(q=>!oldIds.has(q.id));
             // 既存の演習順・途中回答は維持し、新問だけ末尾に追加。
             if (additions.length) queue = queue.concat(shuffle ? shuffleArray(additions) : additions);
@@ -794,15 +837,15 @@
       }
       let queue = [];
       if (Array.isArray(specificIds)) {
-        queue = ALL_QUESTIONS.filter((q) => specificIds.includes(q.id) && (!onlyWeak || weakLevel(state.history.records[q.id]) > 0));
+        queue = scopedQuestions(rangeId).filter((q) => specificIds.includes(q.id) && (!onlyWeak || weakLevel(state.history.records[q.id]) > 0));
       } else if (onlyWeak) {
         const weakIds = allSubjectsMix ? getWeakQuestionIds(null) : getWeakQuestionIds(subjectId);
         queue = weakIds.map(id => ALL_QUESTIONS.find(q => q.id === id)).filter(Boolean);
       } else if (allSubjectsMix) {
-        queue = ALL_QUESTIONS.filter(q => mode === 'both' || q.category === mode);
+        queue = scopedQuestions(rangeId).filter(q => mode === 'both' || q.category === mode);
         if (shuffle) queue = shuffleArray(queue);
       } else {
-        queue = getFilteredQuestions(subjectId, lessonId, mode);
+        queue = getFilteredQuestions(subjectId, lessonId, mode,rangeId);
       }
 
       if (shuffle && !allSubjectsMix && !onlyWeak) {
@@ -814,7 +857,7 @@
         return;
       }
 
-      state.sessionStartOptions = { subjectId, lessonId, mode, shuffle, onlyWeak, specificIds: Array.isArray(specificIds) ? specificIds.slice() : null, allSubjectsMix };
+      state.sessionStartOptions = { subjectId, lessonId, mode, shuffle, onlyWeak, specificIds: Array.isArray(specificIds) ? specificIds.slice() : null, allSubjectsMix, rangeId };
       state.activeQueue = queue;
       state.currentIndex = 0;
       state.userAnswer = null;
@@ -916,7 +959,7 @@
       const overallWeakIds = getWeakQuestionIds(null);
       const currentWeakIds = getWeakQuestionIds(mix ? null : currentSubj.id);
 
-      const lessonOptionsHtml = currentSubj.lessons
+      const lessonOptionsHtml = lessonsInScope(currentSubj)
         .map((l) => {
           const selected = state.history.selectedLessonId === l.id ? 'selected' : '';
           return `<option value="${l.id}" ${selected}>${l.label}：${escapeHtml(l.title)}</option>`;
@@ -925,7 +968,7 @@
 
       const lessonCardsHtml = (mix ? SUBJECTS_DATA : [currentSubj]).map(subj => `
         ${mix ? `<h3 class="text-sm font-bold mt-3">${escapeHtml(subj.name)}</h3>` : ""}
-        ${subj.lessons.map((l) => {
+        ${lessonsInScope(subj).map((l) => {
           const ls = getLessonStats(subj.id, l.id);
           const accText = ls.accuracy !== null ? `${ls.accuracy}%` : '未回答';
           return `
@@ -934,7 +977,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-900 text-white">${l.label}</span>
-                    <span class="text-[11px] text-slate-500">要点${l.points.length}項目・確認${l.confirmQuestions.length}問・復習${l.reviewQuestions.length}問</span>
+                    <span class="text-[11px] text-slate-500">要点${l.points.length}項目・確認${l.confirmQuestions.filter(q=>rangeIds(state.history.selectedRange).has(q.id)).length}問・復習${l.reviewQuestions.filter(q=>rangeIds(state.history.selectedRange).has(q.id)).length}問</span>
                     ${
                       ls.weak > 0
                         ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">要復習 ${ls.weak}</span>`
@@ -1003,6 +1046,7 @@
       mainContent.innerHTML = `
         <section class="bg-white rounded-2xl border border-warm-border p-3 mb-3">
           <div class="flex items-center justify-between gap-2 mb-1.5"><h2 class="text-xs font-bold text-navy-900">科目選択</h2><button type="button" class="study-help-link" data-help-topic="start" aria-label="学習の始め方・科目選択の説明" aria-haspopup="dialog" aria-controls="studyHelp">？</button></div>
+          <div class="mb-2"><label for="studyRange" class="text-xs font-bold">試験範囲</label>${rangeSelect('studyRange',state.history.selectedRange)}<p class="text-xs text-slate-500 mt-1">対象：${overallStats.totalQuestions}問（全科目・確認と復習）</p></div>
           <div class="grid grid-cols-2 gap-1.5">${subjectCardsHtml}
             <button type="button" data-action="select-mix" aria-pressed="${mix}" class="col-span-2 rounded-xl border py-2 text-sm font-bold ${mix ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-navy-900 border-slate-300'}">全科目ミックス</button>
           </div>
@@ -1011,7 +1055,7 @@
           <div class="flex gap-4 text-sm"><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="confirmMode" ${mode==='both'||mode==='confirm'?'checked':''}>確認問題</label><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="checkbox" id="reviewMode" ${mode==='both'||mode==='review'?'checked':''}>復習問題</label></div>
           <div class="text-xs font-bold">出題順序</div>
           <div class="flex gap-4 text-sm"><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="radio" name="quizOrder" value="ordered" ${!state.history.selectedShuffle?'checked':''}>順番通り</label><label class="flex items-center gap-2 py-2"><input class="w-5 h-5 accent-teal-600" type="radio" name="quizOrder" value="random" ${state.history.selectedShuffle?'checked':''}>ランダム</label></div>
-          <button type="button" data-action="start-selected" ${mode==='none'?'disabled':''} class="w-full rounded-xl bg-teal-600 text-white font-bold text-base py-3 disabled:opacity-40">学習開始</button>
+          <button type="button" data-action="start-selected" ${mode==='none'||!currentStats.totalQuestions?'disabled':''} class="w-full rounded-xl bg-teal-600 text-white font-bold text-base py-3 disabled:opacity-40">学習開始</button>
           ${mode==='none'?'<p class="text-xs text-rose-600 mt-1">問題の種類を1つ以上選択してください。</p>':''}
         </section>
         <button data-action="exam-open" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 mb-3">${state.history.exam && !state.history.exam.result ? '模擬試験の続き' : '模擬試験開始'}</button>
@@ -1021,7 +1065,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold tracking-wider uppercase bg-teal-600/90 text-white px-2.5 py-0.5 rounded-full">
-                ${escapeHtml(scopeName)}${mix ? "" : `（${currentSubj.rangeLabel}）`}
+                ${escapeHtml(scopeName)}｜${escapeHtml(rangeName(state.history.selectedRange))}
               </span>
               <h2 class="text-base font-bold mt-1.5">${escapeHtml(scopeName)} 学習ダッシュボード</h2>
             </div>
@@ -1072,10 +1116,10 @@
         <!-- 4. 選択中科目の各回一覧 -->
         <section>
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold text-slate-600 tracking-wide">${escapeHtml(scopeName)} 各回一覧${mix ? "" : `（${currentSubj.rangeLabel}）`}</h2>
+            <h2 class="text-xs font-bold text-slate-600 tracking-wide">${escapeHtml(scopeName)} 各回一覧</h2>
           </div>
           <div class="space-y-2.5">
-            ${lessonCardsHtml}
+            ${currentStats.totalQuestions ? lessonCardsHtml : '<p class="text-sm text-slate-500">この試験範囲に対象問題がありません。</p>'}
           </div>
         </section>
         <section class="bg-white border border-slate-200 rounded-2xl p-3 mb-3.5">
@@ -1096,6 +1140,7 @@
         </section>
       `;
       document.querySelectorAll('input[name="resetSubject"]').forEach(el => el.addEventListener('change', () => { document.getElementById('resetSelectedBtn').disabled = !document.querySelector('input[name="resetSubject"]:checked'); }));
+      document.getElementById('studyRange').addEventListener('change', e=>{if(!validRange(e.target.value))return;state.history.selectedRange=e.target.value;normalizeSubjectSelection(state.history);saveHistory();render();});
       document.getElementById('lessonSelect').addEventListener('change', e => {state.history.selectedLessonId=e.target.value; state.history.lessonBySubject[currentSubj.id]=e.target.value; saveHistory();});
       for (const id of ['confirmMode','reviewMode']) document.getElementById(id).addEventListener('change', () => {
         const c=document.getElementById('confirmMode').checked, r=document.getElementById('reviewMode').checked;
@@ -1685,7 +1730,7 @@
     function renderPointsView() {
       const currentSubj = getCurrentSubject();
       const mix = !!state.history.selectedMix;
-      const blocksHtml = (mix ? SUBJECTS_DATA : [currentSubj]).map(subj => ` <div>${mix ? `<h3 class="font-bold mt-3">${escapeHtml(subj.name)}</h3>` : ""}${subj.lessons
+      const blocksHtml = (mix ? SUBJECTS_DATA : [currentSubj]).map(subj => ` <div>${mix ? `<h3 class="font-bold mt-3">${escapeHtml(subj.name)}</h3>` : ""}${lessonsInScope(subj)
         .map((l) => {
           const items = l.points
             .map(
@@ -1727,11 +1772,12 @@
       mainContent.innerHTML = `
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${mix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)+"（"+currentSubj.rangeLabel+"）"}</span>
-            <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${mix ? SUBJECTS_DATA.reduce((n,s)=>n+s.lessons.length,0) : currentSubj.lessons.length}回）</h2>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">${mix ? ALL_SUBJECTS_LABEL : escapeHtml(currentSubj.name)+"｜"+escapeHtml(rangeName(state.history.selectedRange))}</span>
+            <h2 class="text-sm font-bold text-navy-900 mt-1">各回の要点まとめ（全${mix ? SUBJECTS_DATA.reduce((n,s)=>n+lessonsInScope(s).length,0) : lessonsInScope(currentSubj).length}回）</h2>
           </div>
         </div>
         <div class="space-y-3">
+          <p class="text-xs text-slate-500">対象問題がある授業回の要点を表示します（要点は授業回全体です）。</p>
           ${blocksHtml}
         </div>
       `;
@@ -1741,15 +1787,15 @@
     function openPointsModal(subjectId, lessonId) {
       const subj = getSubjectById(subjectId || state.history.activeSubjectId);
       const targetLesson =
-        subj.lessons.find((l) => l.id === lessonId) ||
+        lessonsInScope(subj).find((l) => l.id === lessonId) ||
         (state.view === 'quiz' && state.activeQueue[state.currentIndex]
           ? getSubjectById(state.activeQueue[state.currentIndex].subjectId).lessons.find(
               (l) => l.id === state.activeQueue[state.currentIndex].lessonId
             )
           : null) ||
-        subj.lessons[0];
-
-      modalPointsSubjectBadge.textContent = `${subj.name}（${subj.rangeLabel}）`;
+        lessonsInScope(subj)[0];
+      if(!targetLesson){showToast('対象の授業回がありません');return;}
+      modalPointsSubjectBadge.textContent = `${subj.name}｜${rangeName(state.history.selectedRange)}`;
       modalPointsTitle.textContent = `${targetLesson.label}：${targetLesson.title}`;
       modalPointsBody.innerHTML = targetLesson.points
         .map(
@@ -1787,7 +1833,7 @@
           >
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${subj.accentClass}">${subj.rangeLabel}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full text-white ${subj.accentClass}">${escapeHtml(lessonRangeLabel(subj))}</span>
                 <span class="text-sm font-bold text-navy-900">${escapeHtml(subj.name)}</span>
               </div>
               <div class="text-[11px] text-slate-500 mt-1">
@@ -1822,7 +1868,7 @@
       state.history.activeSubjectId = subj.id;
       state.history.selectedLessonId = state.history.lessonBySubject[subj.id] || "all";
       // 選択中の回が対象科目の回一覧に存在しない場合は 'all' に戻す
-      const existsInSubj = subj.lessons.some((l) => l.id === state.history.selectedLessonId);
+      const existsInSubj = lessonsInScope(subj).some((l) => l.id === state.history.selectedLessonId);
       if (state.history.selectedLessonId !== 'all' && !existsInSubj) {
         state.history.selectedLessonId = 'all';
       }
@@ -1998,7 +2044,7 @@
     });
 
     document.getElementById('quickPointsBtn').addEventListener('click', () => {
-      if(state.history.exam && !state.history.exam.result){state.view='exam';render();return;} if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : getCurrentSubject().lessons[0].id);
+      if(state.history.exam && !state.history.exam.result){state.view='exam';render();return;} if (state.history.selectedMix) {state.view='points'; render(); mainContent.scrollTop=0;} else openPointsModal(state.history.activeSubjectId, state.history.selectedLessonId !== 'all' ? state.history.selectedLessonId : lessonsInScope(getCurrentSubject())[0]?.id);
     });
     document.getElementById('closePointsModalBtn').addEventListener('click', closePointsModal);
     pointsModal.addEventListener('click', (e) => {
@@ -2052,7 +2098,7 @@
 
 
     const examQuestions = new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
-    const examPool = sid => ALL_QUESTIONS.filter(q=>q.category==='confirm' && (sid==='all'||q.subjectId===sid));
+    const examPool = (sid,range=state.history.selectedRange) => scopedQuestions(range).filter(q=>q.category==='confirm' && (sid==='all'||q.subjectId===sid));
     const examButton = (action,label) => `<button type="button" data-action="${action}" class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 my-2">${label}</button>`;
     const examTime = sec => `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
 
@@ -2089,15 +2135,22 @@
       headerTitle.textContent='模擬試験';headerBackBtn.classList.remove('hidden');headerBackBtn.classList.add('flex');
       migrateExam();
       const e=state.history.exam;
-      if(!e || e.result){const sid=state.history.selectedMix?'all':state.history.activeSubjectId;mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4 border"><h2 class="font-bold">模擬試験・タイムアタック</h2><p class="text-xs my-2">確認問題からランダム出題</p><label>科目<select id="examScope" class="w-full border rounded p-2">${[...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===sid?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><div class="grid grid-cols-2 gap-2 my-3"><label>出題数（問）<input id="examCount" type="number" min="1" max="${examPool(sid).length}" value="${Math.min(30,examPool(sid).length)}" class="w-full border rounded p-2"></label><label>制限時間（分）<input id="examMinutes" type="number" min="1" max="300" value="50" class="w-full border rounded p-2"></label></div><p id="examMax" class="text-xs">最大${examPool(sid).length}問</p>${examButton('exam-start','模擬試験開始')}</section>`;document.getElementById('examScope').onchange=ev=>{const n=examPool(ev.target.value).length;const c=document.getElementById('examCount');c.max=n;c.value=Math.min(Number(c.value)||30,n);document.getElementById('examMax').textContent=`最大${n}問`;};return;}
+      if(!e || e.result){
+        const sid=state.history.selectedMix?'all':state.history.activeSubjectId;
+        const initialRange=state.history.selectedRange, count=examPool(sid,initialRange).length;
+        mainContent.innerHTML=`<section class="bg-white rounded-2xl p-4 border"><h2 class="font-bold">模擬試験・タイムアタック</h2><p class="text-xs my-2">確認問題からランダム出題</p><label for="examRange">試験範囲</label>${rangeSelect('examRange',initialRange)}<label>科目<select id="examScope" class="w-full border rounded p-2">${[...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===sid?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><div class="grid grid-cols-2 gap-2 my-3"><label>出題数（問）<input id="examCount" type="number" min="1" max="${count}" value="${Math.min(30,count)}" class="w-full border rounded p-2"></label><label>制限時間（分）<input id="examMinutes" type="number" min="1" max="300" value="50" class="w-full border rounded p-2"></label></div><p id="examMax" class="text-xs">最大${count}問</p><button type="button" id="examStartBtn" data-action="exam-start" ${count?'':'disabled'} class="w-full rounded-xl bg-navy-900 text-white font-bold py-3 my-2 disabled:opacity-40">模擬試験開始</button></section>`;
+        const refresh=()=>{const n=examPool(document.getElementById('examScope').value,document.getElementById('examRange').value).length;const c=document.getElementById('examCount');c.max=n;c.value=Math.min(Number(c.value)||30,n);document.getElementById('examMax').textContent=`最大${n}問`;document.getElementById('examStartBtn').disabled=!n;};
+        document.getElementById('examRange').value=initialRange;
+        document.getElementById('examScope').onchange=refresh;document.getElementById('examRange').onchange=refresh;return;
+      }
 
-      document.querySelector('#app > header').insertAdjacentHTML('beforeend',`<div id="examFixedBar" class="bg-white text-slate-800 border rounded-xl p-2 mt-2"><div class="flex justify-between font-bold"><span id="examProgress">解答済み ${examAnswered(e)} / ${e.ids.length}問</span><span class="text-rose-700">残り <span id="examClock">${examTime(Math.max(0,Math.ceil((e.deadline-Date.now())/1000)))}</span></span></div>${examButton('exam-finish','テスト完了')}</div>`);
+      document.querySelector('#app > header').insertAdjacentHTML('beforeend',`<div id="examFixedBar" class="bg-white text-slate-800 border rounded-xl p-2 mt-2"><div class="text-xs">${escapeHtml(e.rangeLabel||rangeName('legacy'))}</div><div class="flex justify-between font-bold"><span id="examProgress">解答済み ${examAnswered(e)} / ${e.ids.length}問</span><span class="text-rose-700">残り <span id="examClock">${examTime(Math.max(0,Math.ceil((e.deadline-Date.now())/1000)))}</span></span></div>${examButton('exam-finish','テスト完了')}</div>`);
       document.querySelector('#examFixedBar button').addEventListener('click',()=>examAction('exam-finish'));
       mainContent.innerHTML=e.ids.map((id,i)=>{const q=examQuestions.get(id), a=e.answers[id];const opts=q.type==='ox'?[{key:'〇',text:'〇'},{key:'×',text:'×'}]:q.options||[];return `<section class="bg-white border rounded-xl p-3 my-2"><b>第${i+1}問</b><p class="my-2">${formatMultiline(q.prompt)}</p>${q.type==='fill'?examFillOptions(q,e):opts.map(o=>`<label class="flex gap-2 items-start py-2"><input data-exam-id="${id}" name="exam-${id}" type="${q.type==='multi'?'checkbox':'radio'}" value="${escapeHtml(o.key)}" ${ (Array.isArray(a)?a.includes(o.key):a===o.key)?'checked':''} class="mt-1 w-5 h-5 shrink-0"><span>${formatMultiline(o.text)}</span></label>`).join('')}</section>`;}).join('')+examButton('exam-finish','テスト完了');
     }
     function examAction(action){
       if(action==='exam-open'){migrateExam();state.view='exam';render();mainContent.scrollTop=0;examTick();}
-      if(action==='exam-start'){const scope=document.getElementById('examScope').value,n=Number(document.getElementById('examCount').value),m=Number(document.getElementById('examMinutes').value),pool=examPool(scope);if(!Number.isInteger(n)||n<1||n>pool.length||!Number.isInteger(m)||m<1||m>300){showToast('出題数・制限時間を確認してください');return;}const started=Date.now();state.history.exam={scope,ids:shuffleArray(pool.slice()).slice(0,n).map(q=>q.id),answers:{},started,deadline:started+m*60000};if(!saveHistory()){state.history.exam=null;showToast('試験を保存できませんでした');return;}renderExam();mainContent.scrollTop=0;}
+      if(action==='exam-start'){const scope=document.getElementById('examScope').value,n=Number(document.getElementById('examCount').value),m=Number(document.getElementById('examMinutes').value),rangeId=resolveRange(document.getElementById('examRange').value),pool=examPool(scope,rangeId);if(!validRange(rangeId)||!Number.isInteger(n)||n<1||n>pool.length||!Number.isInteger(m)||m<1||m>300){showToast('出題数・制限時間を確認してください');return;}const started=Date.now();state.history.exam={scope,rangeId,rangeLabel:rangeName(rangeId),poolIds:pool.map(q=>q.id).sort(),ids:shuffleArray(pool.slice()).slice(0,n).map(q=>q.id),answers:{},started,deadline:started+m*60000};if(!saveHistory()){state.history.exam=null;showToast('試験を保存できませんでした');return;}renderExam();mainContent.scrollTop=0;}
       if(action==='exam-finish'){const e=state.history.exam;if(!e||e.result)return;const left=e.ids.length-examAnswered(e);if(confirm(`テストを終了して採点しますか？${left?'\n未解答 '+left+'問は不正解になります。':''}`)){finishExam();mainContent.scrollTop=0;}else examTick();}
       if(action==='exam-history'){migrateExam();examDetail=-1;state.view='exam-history';render();mainContent.scrollTop=0;}
       if(action.startsWith('exam-detail-')){examDetail=Number(action.slice(12));state.view='exam-history';render();mainContent.scrollTop=0;}
@@ -2107,8 +2160,8 @@
     setInterval(examTick,500);document.addEventListener('visibilitychange',examTick);
 
 
-    let examDetail=-1, examFilter='all-records', examCompare='';
-    function examArchive(e){return {...e.result,started:e.started,limitMinutes:(e.deadline-e.started)/60000,answers:JSON.parse(JSON.stringify(e.answers)),results:e.result.results.map(a=>{const q=examQuestions.get(a.id);return {...a,prompt:q.prompt,correctLabel:getCorrectAnswerLabel(q),explanation:q.explanation||''};})};}
+    let examDetail=-1, examFilter='all-records', examRangeFilter='all-records', examCompare='';
+    function examArchive(e){return {...e.result,rangeId:e.rangeId||'legacy',rangeLabel:e.rangeLabel||rangeName('legacy'),poolIds:e.poolIds||null,started:e.started,limitMinutes:(e.deadline-e.started)/60000,answers:JSON.parse(JSON.stringify(e.answers)),results:e.result.results.map(a=>{const q=examQuestions.get(a.id);return {...a,prompt:q.prompt,correctLabel:getCorrectAnswerLabel(q),explanation:q.explanation||''};})};}
     function migrateExam(){const e=state.history.exam;if(!e?.result)return;const old=JSON.stringify(state.history);const r=examArchive(e);const i=state.history.examResults.findIndex(x=>x.ended===r.ended&&x.scope===r.scope);if(i>=0)state.history.examResults[i]=r;else state.history.examResults.push(r);state.history.exam=null;if(!saveHistory())state.history=JSON.parse(old);}
     const examName=id=>id==='all'?'全科目ミックス':SUBJECTS_DATA.find(s=>s.id===id)?.name||'不明';
     const examDate=t=>t?new Date(t).toLocaleString('ja-JP'):'日時不明';
@@ -2116,11 +2169,19 @@
     function renderExamHistory(){
       headerTitle.textContent='模擬試験の結果・履歴';headerBackBtn.classList.remove('hidden');headerBackBtn.classList.add('flex');
       const records=state.history.examResults||[], r=records[examDetail];
-      if(examDetail>=0&&r){mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><h2 class="font-bold">${escapeHtml(examName(r.scope))}　試験結果</h2><p>${escapeHtml(examDate(r.started||r.ended))}</p><p class="text-2xl font-bold">${r.correct} / ${r.total}問（${Math.round(r.correct/r.total*100)}%）</p><p>所要時間 ${examTime(r.seconds)}　制限時間 ${r.limitMinutes??'不明'}分</p>${examButton('exam-history','結果・履歴に戻る')}</section>`+(r.results?r.results.map((a,i)=>`<section class="bg-white rounded-xl p-3 my-2 border"><b>第${i+1}問 ${a.correct?'〇 正解':'× 不正解'}</b><p>${formatMultiline(a.prompt||'')}</p><p>あなたの解答：${escapeHtml(Array.isArray(r.answers?.[a.id])?r.answers[a.id].join('・'):r.answers?.[a.id]||'未解答')}</p><p>正解：${escapeHtml(a.correctLabel||'')}</p><p class="text-sm">${formatMultiline(a.explanation||'')}</p></section>`).join(''):'<p class="p-3">旧バージョンの記録のため、解答詳細はありません。</p>');return;}
-      const rows=records.map((r,i)=>({...r,i})).filter(r=>examFilter==='all-records'||r.scope===examFilter).sort((a,b)=>a.ended-b.ended);
-      const groups=[...new Set(rows.map(r=>`${r.scope}|${r.total}`))];if(!groups.includes(examCompare))examCompare=groups[0]||'';const compare=rows.filter(r=>`${r.scope}|${r.total}`===examCompare);
-      mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><label>科目<select id="examHistoryFilter" class="w-full border rounded p-2">${[['all-records','すべて'],...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===examFilter?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label>${groups.length?`<label class="block mt-3">成績推移（同じ科目・出題数）<select id="examCompare" class="w-full border rounded p-2">${groups.map(g=>{const [id,n]=g.split('|');return `<option value="${g}" ${g===examCompare?'selected':''}>${escapeHtml(examName(id))} ${n}問</option>`;}).join('')}</select></label>${examGraph(compare,r=>r.correct/r.total*100,'正答率（%）',100)}${examGraph(compare,r=>r.seconds/60,'所要時間（分）')}`:''}</section><h2 class="font-bold my-3">試験履歴</h2>${rows.slice().reverse().map(r=>`<button data-action="exam-detail-${r.i}" class="block w-full text-left bg-white rounded-xl border p-3 mb-2"><span class="text-xs">${escapeHtml(examDate(r.started||r.ended))}</span><br><b>${escapeHtml(examName(r.scope))}　${Math.round(r.correct/r.total*100)}%</b><br><span class="text-sm">${r.correct}/${r.total}問　所要時間 ${examTime(r.seconds)}</span></button>`).join('')||'<p>まだ模擬試験の記録がありません。</p>'}`;
-      document.getElementById('examHistoryFilter').onchange=ev=>{examFilter=ev.target.value;renderExamHistory();};const c=document.getElementById('examCompare');if(c)c.onchange=ev=>{examCompare=ev.target.value;renderExamHistory();};
+      if(examDetail>=0&&r){mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><h2 class="font-bold">${escapeHtml(examName(r.scope))}　試験結果</h2><p class="text-sm">${escapeHtml(r.rangeLabel||rangeName('legacy'))}</p><p>${escapeHtml(examDate(r.started||r.ended))}</p><p class="text-2xl font-bold">${r.correct} / ${r.total}問（${Math.round(r.correct/r.total*100)}%）</p><p>所要時間 ${examTime(r.seconds)}　制限時間 ${r.limitMinutes??'不明'}分</p>${examButton('exam-history','結果・履歴に戻る')}</section>`+(r.results?r.results.map((a,i)=>`<section class="bg-white rounded-xl p-3 my-2 border"><b>第${i+1}問 ${a.correct?'〇 正解':'× 不正解'}</b><p>${formatMultiline(a.prompt||'')}</p><p>あなたの解答：${escapeHtml(Array.isArray(r.answers?.[a.id])?r.answers[a.id].join('・'):r.answers?.[a.id]||'未解答')}</p><p>正解：${escapeHtml(a.correctLabel||'')}</p><p class="text-sm">${formatMultiline(a.explanation||'')}</p></section>`).join(''):'<p class="p-3">旧バージョンの記録のため、解答詳細はありません。</p>');return;}
+      const rangeOf=r=>r.rangeId||'legacy';
+      const filterRanges=[['all-records','すべて'],...new Map(records.map(r=>[rangeOf(r),r.rangeLabel||rangeName('legacy')]))];
+      const rows=records.map((r,i)=>({...r,i})).filter(r=>(examFilter==='all-records'||r.scope===examFilter)&&(examRangeFilter==='all-records'||rangeOf(r)===examRangeFilter)).sort((a,b)=>a.ended-b.ended);
+      // 同じ科目・固定された出題母集団・出題数の試験だけ比較する。旧版は範囲未記録として独立。
+      const groupOf=r=>JSON.stringify([rangeOf(r),r.scope,r.total,r.poolIds||['legacy-record',r.i]]);
+      const groups=[...new Map(rows.map(r=>[groupOf(r),r])).entries()];
+      if(!groups.some(([k])=>k===examCompare))examCompare=groups[0]?.[0]||'';
+      const compare=rows.filter(r=>groupOf(r)===examCompare);
+      mainContent.innerHTML=`<section class="bg-white rounded-xl p-4 border"><label>試験範囲<select id="examHistoryRange" class="w-full border rounded p-2">${filterRanges.map(([id,n])=>`<option value="${escapeHtml(id)}" ${id===examRangeFilter?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label><label>科目<select id="examHistoryFilter" class="w-full border rounded p-2">${[['all-records','すべて'],...SUBJECTS_DATA.map(s=>[s.id,s.name]),['all','全科目ミックス']].map(([id,n])=>`<option value="${id}" ${id===examFilter?'selected':''}>${escapeHtml(n)}</option>`).join('')}</select></label>${groups.length?`<label class="block mt-3">成績推移（同じ試験範囲・科目・出題数）<select id="examCompare" class="w-full border rounded p-2">${groups.map(([g,r],i)=>`<option value="${i}" ${g===examCompare?'selected':''}>${escapeHtml(r.rangeLabel||rangeName('legacy'))}｜${escapeHtml(examName(r.scope))} ${r.total}問（母集団 ${r.poolIds?.length??'不明'}問・${escapeHtml(examDate(r.started||r.ended))}）</option>`).join('')}</select></label>${examGraph(compare,r=>r.correct/r.total*100,'正答率（%）',100)}${examGraph(compare,r=>r.seconds/60,'所要時間（分）')}`:''}</section><h2 class="font-bold my-3">試験履歴</h2>${rows.slice().reverse().map(r=>`<button data-action="exam-detail-${r.i}" class="block w-full text-left bg-white rounded-xl border p-3 mb-2"><span class="text-xs">${escapeHtml(examDate(r.started||r.ended))}｜${escapeHtml(r.rangeLabel||rangeName('legacy'))}</span><br><b>${escapeHtml(examName(r.scope))}　${Math.round(r.correct/r.total*100)}%</b><br><span class="text-sm">${r.correct}/${r.total}問　所要時間 ${examTime(r.seconds)}</span></button>`).join('')||'<p>まだ模擬試験の記録がありません。</p>'}`;
+      document.getElementById('examHistoryRange').onchange=ev=>{examRangeFilter=ev.target.value;examCompare='';renderExamHistory();};
+      document.getElementById('examHistoryFilter').onchange=ev=>{examFilter=ev.target.value;examCompare='';renderExamHistory();};const c=document.getElementById('examCompare');if(c)c.onchange=ev=>{examCompare=groups[Number(ev.target.value)]?.[0]||'';renderExamHistory();};
+
     }
 
     // ヘルプは画面遷移や履歴保存を行わず、現在の学習状態を保持する。
@@ -2253,7 +2314,7 @@
   document.getElementById('dataRetry').addEventListener('click',()=>location.reload());
   bootStudyApp().catch(err=>{
     console.error(err);
-    document.getElementById('dataLoadingTitle').textContent='科目データを読み込めませんでした';
+    document.getElementById('dataLoadingTitle').textContent='学習データを読み込めませんでした';
     document.getElementById('dataLoadingMessage').textContent=err.message+' 通信状況やアップロード内容をご確認のうえ、再読み込みしてください。';
     document.getElementById('dataRetry').hidden=false;
     document.getElementById('dataLoading').hidden=false;
